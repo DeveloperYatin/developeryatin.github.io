@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Autonomous AI Agents with ADK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&family=Google+Sans+Code:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck/theme.css">
+<script src="deck/deck-stage.js"></script>
+<script src="deck/shapes.js"></script>
+<script src="deck/slides.js"></script>
+<style>
+/* ---- Deck-specific helpers (built on deck/theme.css) ---- */
+/* Event lockup, top-right of the title slide (same pattern as beyond-apps-agents.html):
+   official GDG wordmark, then an outlined chapter pill ending in a filled event pill. */
+.brand-title.brand-lockup { top: 52px; height: 116px; }
+.brand-lockup { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 14px; opacity: 1; }
+.brand-lockup img { height: 50px; }
+.brand-lockup span { display: flex; align-items: center; height: 44px; padding-left: 22px; gap: 16px;
+  border: 2.5px solid rgba(255,255,255,.85); border-radius: 22px;
+  font-size: 26px; font-weight: 400; letter-spacing: .01em; color: #fff; }
+.brand-lockup b { align-self: stretch; display: flex; align-items: center; margin: -2.5px -2.5px -2.5px 0; padding: 0 18px;
+  border-radius: 22px; background: var(--blue); color: #fff; font-weight: 500; }
+.top-row { display: flex; align-items: center; justify-content: space-between; }
+.chip.mono { font-family: var(--mono); font-size: 22px; }
+.link-row .h3 { font-size: 32px; font-weight: 500; color: var(--ink-2); }
+.link-row .h3 b { color: var(--ink); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 14px; }
+.chips .chip { height: 50px; padding: 0 22px; font-size: 24px; }
+
+.kdot  { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.label { font-size: 24px; font-weight: 600; letter-spacing: .005em; margin: 0; }
+.hint  { font-size: 26px; color: var(--ink-3); text-align: center; margin: 0; }
+.code.sm { font-size: 22px; padding: 28px 36px; }
+.code.xs { font-size: 17px; line-height: 1.42; padding: 24px 32px; }
+.code.xs .file, .code.sm .file { font-size: 20px; margin-bottom: 12px; }
+
+.bul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.bul li { font-size: 27px; line-height: 1.35; color: var(--ink-2); padding-left: 28px; position: relative; }
+.bul li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); }
+
+.numrow { display: flex; gap: 16px; align-items: baseline; font-size: 25px; line-height: 1.35; color: var(--ink-2); }
+.numrow b { font-family: var(--mono); font-size: 21px; flex-shrink: 0; }
+.arrows > div, .ticks > div { display: flex; gap: 14px; font-size: 25px; line-height: 1.55; color: var(--ink-2); }
+.arrows.ink > div { color: var(--ink); }
+.arrows b { color: var(--ink-3); flex-shrink: 0; }
+.ticks > div { font-size: 23px; }
+.ticks b { flex-shrink: 0; width: 20px; }
+
+/* Workshop flow diagram */
+.node { border-radius: var(--r-md); padding: 22px 24px; text-align: center; }
+.node .label { font-size: 20px; }
+.node .nbody { margin: 6px 0 0; font-size: 21px; line-height: 1.35; color: var(--ink-2); }
+.node.tool { text-align: left; padding: 14px 22px; border-radius: var(--r-sm); }
+.node.tool .label { font-size: 19px; }
+.node.tool .nbody { margin-top: 2px; font-size: 19px; }
+.arw { width: 52px; height: 24px; flex-shrink: 0; fill: none; stroke: var(--ink-3); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Prerequisite checklist */
+.check { display: flex; gap: 26px; align-items: center; padding: 26px 34px; }
+.check .tick { width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0; display: grid; place-items: center; color: #0F1114; }
+.check .tick svg { width: 30px; height: 30px; }
+.check .small { font-size: 21px; }
+.check .ctext { font-size: 29px; font-weight: 500; line-height: 1.25; margin-top: 2px; }
+
+/* Dev UI chat + feature rows */
+.screen.chat { padding: 26px 30px; display: flex; flex-direction: column; gap: 10px; font-size: 22px; line-height: 1.45; color: var(--ink-2); }
+.screen.chat .mono { font-family: var(--mono); font-size: 18px; }
+.list-row.ui { padding: 16px 0; font-size: 25px; }
+.list-row.ui .tick { font-size: 16px; }
+.list-row.ui .small { font-size: 20px; }
+
+/* Tool flavours */
+.flavor { padding: 16px 28px; box-shadow: inset 5px 0 0 var(--accent); border-radius: var(--r-md); }
+.flavor .label { font-size: 19px; }
+.flavor .ftitle { font-size: 22px; font-weight: 600; margin: 4px 0 2px; }
+.flavor .small { font-size: 19px; line-height: 1.35; }
+
+/* Resources */
+.res { box-shadow: inset 5px 0 0 var(--accent); padding: 26px 36px; border-radius: var(--r-md); }
+.res .label { font-size: 21px; }
+.res .rurl { font-family: var(--mono); font-size: 24px; color: var(--ink); margin-top: 8px; line-height: 1.35; }
+
+/* Animated ADK logo on the title slide: vector redraw of the official mark (google/adk-docs).
+   Head draws in, brackets pop, then the agent bobs, blinks, glances and "types". Replays each visit. */
+.adk-s { fill: none; stroke-width: 32; stroke-linecap: round; stroke-linejoin: round; }
+.adk-draw { stroke-dasharray: 1 1.2; }
+.adk-eye, .adk-pop { transform-box: fill-box; transform-origin: center; }
+#slide-0[data-deck-active] .adk-draw { animation: adkDraw 1.1s var(--ease) .5s backwards; }
+#slide-0[data-deck-active] .adk-draw.adk-g { animation-delay: .75s; }
+#slide-0[data-deck-active] .adk-draw.adk-tip { animation: adkDraw .2s linear 1.4s backwards; }
+#slide-0[data-deck-active] .adk-pop.adk-a { animation: adkPop .5s var(--ease) 1.2s backwards; }
+#slide-0[data-deck-active] .adk-pop.adk-b { animation: adkPop .5s var(--ease) 1.35s backwards; }
+#slide-0[data-deck-active] .adk-pop.adk-c { animation: adkPop .5s var(--ease) 1.5s backwards; }
+#slide-0[data-deck-active] .adk-bob    { animation: adkBob 2.6s ease-in-out 1.8s infinite alternate; }
+#slide-0[data-deck-active] .adk-eyes   { animation: adkLook 7s ease-in-out 2s infinite; }
+#slide-0[data-deck-active] .adk-eye    { animation: adkBlink 4.2s ease-in-out 2.2s infinite; }
+#slide-0[data-deck-active] .adk-lt     { animation: adkLt 1.6s ease-in-out 2s infinite alternate; }
+#slide-0[data-deck-active] .adk-gt     { animation: adkGt 1.6s ease-in-out 2s infinite alternate; }
+#slide-0[data-deck-active] .adk-cursor { animation: adkCursor 1.1s steps(1) 2s infinite; }
+@keyframes adkDraw   { from { stroke-dashoffset: 1.1; } to { stroke-dashoffset: 0; } }
+@keyframes adkPop    { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes adkBob    { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+@keyframes adkBlink  { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } }
+@keyframes adkLook   { 0%, 20%, 100% { transform: translateX(0); } 30%, 45% { transform: translateX(-14px); } 60%, 75% { transform: translateX(14px); } }
+@keyframes adkLt     { from { transform: translateX(0); } to { transform: translateX(-10px); } }
+@keyframes adkGt     { from { transform: translateX(0); } to { transform: translateX(10px); } }
+@keyframes adkCursor { 0% { opacity: 1; } 50% { opacity: .25; } }
+
+/* Session overview: GIF 1 shows for ~5s, then GIF 2 takes over (replays each visit) */
+@keyframes gifShow1 {
+  0%   { opacity: 0; transform: translateY(30px) scale(.97); }
+  5%   { opacity: 1; transform: none; }
+  80%  { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-20px) scale(.97); }
+}
+@keyframes gifShow2 { from { opacity: 0; transform: translateY(30px) scale(.97); } to { opacity: 1; transform: none; } }
+#slide-2 .gif-1, #slide-2 .gif-2 { opacity: 0; }
+#slide-2[data-deck-active] .gif-1 { animation: gifShow1 5s ease-in-out .3s forwards; }
+#slide-2[data-deck-active] .gif-2 { animation: gifShow2 .8s ease-out 5.5s forwards; }
+
+/* Autonomous loop diagram: 1160×440 canvas, stations at fixed coordinates */
+.loop { position: relative; width: 1160px; height: 440px; flex-shrink: 0; }
+.loop .station, .loop .hub-wrap { position: absolute; width: 360px; height: 120px; }
+.loop .st { height: 100%; border-radius: var(--r-md); padding: 16px 24px; font-size: 22px; line-height: 1.3; }
+.loop .st .label { font-size: 19px; margin-bottom: 4px; }
+.loop .st .small { font-size: 17px; line-height: 1.3; margin-top: 2px; }
+.loop .center-hub { height: 100%; border-radius: var(--r-pill); background: var(--surface); box-shadow: inset 0 0 0 2px var(--blue); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.loop .arc { position: absolute; width: 60px; height: 60px; opacity: .4; }
+.loop-glow-ring {
+  position: absolute; left: 580px; top: 220px; width: 440px; height: 440px;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: conic-gradient(from 0deg, #4285F4, #FBBC04, #34A853, #EA4335, #4285F4);
+  opacity: .14; filter: blur(30px); pointer-events: none;
+}
+.travel-dot, .travel-dot-2 {
+  position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; z-index: 10; opacity: 0;
+  offset-path: path('M 580 60 C 760 60, 800 160, 800 220 C 800 280, 760 380, 580 380 C 400 380, 360 280, 360 220 C 360 160, 400 60, 580 60');
+}
+.travel-dot   { width: 14px; height: 14px; background: var(--blue-hi); box-shadow: 0 0 16px var(--blue-hi); }
+.travel-dot-2 { width: 10px; height: 10px; background: var(--purple-hi); box-shadow: 0 0 12px var(--purple-hi); }
+@keyframes loopGlowSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes nodePulse { 0%, 100% { box-shadow: none; } 15%, 35% { box-shadow: 0 0 30px var(--node-color), 0 0 60px var(--node-color); } }
+@keyframes travelDot { from { offset-distance: 0%; opacity: 1; } to { offset-distance: 100%; opacity: 1; } }
+@keyframes arcPulse1 { 0%, 25% { opacity: 1; } 26%, 100% { opacity: .4; } }
+@keyframes arcPulse2 { 0%, 24% { opacity: .4; } 25%, 50% { opacity: 1; } 51%, 100% { opacity: .4; } }
+@keyframes arcPulse3 { 0%, 49% { opacity: .4; } 50%, 75% { opacity: 1; } 76%, 100% { opacity: .4; } }
+@keyframes arcPulse4 { 0%, 74% { opacity: .4; } 75%, 100% { opacity: 1; } }
+@keyframes hubBreathe { 0%, 100% { box-shadow: inset 0 0 0 2px var(--blue); } 50% { box-shadow: inset 0 0 0 2px var(--blue-hi), 0 0 30px rgba(66,133,244,.3), 0 0 60px rgba(66,133,244,.1); } }
+.node-plan    { --node-color: rgba(66,133,244,.55); }
+.node-act     { --node-color: rgba(251,188,4,.45); }
+.node-observe { --node-color: rgba(52,168,83,.5); }
+.node-decide  { --node-color: rgba(234,67,53,.5); }
+#slide-13[data-deck-active] .loop-glow-ring { animation: loopGlowSpin 8s linear infinite; }
+#slide-13[data-deck-active] .travel-dot   { animation: travelDot 4s linear infinite; }
+#slide-13[data-deck-active] .travel-dot-2 { animation: travelDot 4s linear 2s infinite; }
+#slide-13[data-deck-active] .center-hub   { animation: hubBreathe 3s ease-in-out infinite; }
+#slide-13[data-deck-active] .node-plan    { animation: nodePulse 4s ease-in-out infinite; }
+#slide-13[data-deck-active] .node-act     { animation: nodePulse 4s ease-in-out 1s infinite; }
+#slide-13[data-deck-active] .node-observe { animation: nodePulse 4s ease-in-out 2s infinite; }
+#slide-13[data-deck-active] .node-decide  { animation: nodePulse 4s ease-in-out 3s infinite; }
+#slide-13[data-deck-active] .arc-1 { animation: arcPulse1 4s ease-in-out infinite; }
+#slide-13[data-deck-active] .arc-2 { animation: arcPulse2 4s ease-in-out infinite; }
+#slide-13[data-deck-active] .arc-3 { animation: arcPulse3 4s ease-in-out infinite; }
+#slide-13[data-deck-active] .arc-4 { animation: arcPulse4 4s ease-in-out infinite; }
+
+/* Print and reduced motion: no animation, show the final state */
+@media print, (prefers-reduced-motion: reduce) {
+  #slide-2 .gif-1 { display: none; }
+  #slide-2 .gif-2 { opacity: 1; animation: none !important; }
+  #slide-13 *, #slide-0 .adk-anim * { animation: none !important; }
+  .travel-dot, .travel-dot-2 { display: none; }
+}
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+<!-- ============ 1 · Title ============ -->
+<section data-label="Title" id="slide-0">
+<div class="brand-title brand-lockup r d1s"><img src="assets/nexus/gdg-lockup-white.png" alt="Google Developer Groups"><span>Noida<b>Data &amp; GenAI Nexus 8.0</b></span></div>
+<div class="pad">
+  <div class="row r" style="gap:16px;align-items:center">
+    <span class="chip"><span class="dot" style="background:var(--blue)"></span>Technical Workshop · Live Session</span>
+    <span class="chip mono" style="background:transparent;box-shadow:inset 0 0 0 2px var(--outline-2);color:var(--ink-2)">v1.0 · 60 min</span>
+  </div>
+  <div class="row" style="flex:1;align-items:center;gap:40px">
+    <div class="grow stack" style="justify-content:center">
+      <p class="kicker r d1s" style="margin:0">Hands-on · Build it locally</p>
+      <h1 class="r d1s" style="font-size:124px;line-height:.96;font-weight:700;letter-spacing:-.03em;margin:30px 0 0;font-variation-settings:'ROND' 100">
+        Building Autonomous<br>AI Agents <span class="c-blue">with ADK</span>
+      </h1>
+      <p class="lead r d2s" style="margin-top:44px;max-width:1080px">From chatbot to autonomous workflow — a developer's introduction to Google's Agent Development Kit.</p>
+      <div class="row r d3s" style="margin-top:56px;gap:16px;align-items:center">
+        <span class="chip tonal-green"><span class="dot" style="background:var(--green)"></span>Live coding workshop</span>
+        <span class="chip mono">Python 3.12+ · uv · google-adk</span>
+      </div>
+      <p class="body r d4s" style="margin-top:36px;font-size:28px"><b class="ink">GDG Noida · Data &amp; GenAI Nexus 8.0</b> <span class="dim">— Where Data &amp; Gen AI collides</span></p>
+    </div>
+    <div class="p d2s" style="position:relative;width:520px;height:520px;flex-shrink:0">
+      <div class="field-shape spin" style="inset:-30px"><svg viewBox="0 0 100 100" style="fill:var(--blue-lo)"><use href="#sh-clover8"/></svg></div>
+      <div class="field-shape" style="inset:56px"><svg viewBox="0 0 100 100" style="fill:#F1F3F4"><use href="#sh-cookie12"/></svg></div>
+      <svg class="adk-anim" viewBox="0 0 512 512" role="img" aria-label="Agent Development Kit logo, animated" style="position:absolute;inset:120px;width:280px;height:280px;overflow:visible">
+        <g class="adk-bob">
+          <path class="adk-s adk-draw" stroke="#4285F4" pathLength="1" d="M218 81 H190 A89 89 0 0 0 190 259 H322"/>
+          <path class="adk-s adk-draw adk-g" stroke="#34A853" pathLength="1" d="M218 81 H322 A89 89 0 0 1 322 259"/>
+          <path class="adk-s adk-draw adk-tip" stroke="#4285F4" pathLength="1" d="M300 259 H322"/>
+          <g class="adk-eyes"><circle class="adk-eye" cx="195" cy="170" r="17" fill="#4285F4"/><circle class="adk-eye" cx="318" cy="170" r="17" fill="#4285F4"/></g>
+        </g>
+        <g class="adk-pop adk-a"><path class="adk-s adk-cursor" stroke="#FBBC04" d="M142 316 H101 V430 H142"/></g>
+        <g class="adk-pop adk-b"><path class="adk-s adk-lt" stroke="#EA4335" d="M255 326 L197 372 L255 418"/></g>
+        <g class="adk-pop adk-c"><path class="adk-s adk-gt" stroke="#EA4335" d="M357 326 L415 372 L357 418"/></g>
+      </svg>
+      <div class="field-shape" style="right:6px;bottom:40px;width:110px;height:110px"><svg viewBox="0 0 100 100" style="fill:var(--yellow)"><use href="#sh-cookie9"/></svg></div>
+      <div class="field-shape" style="left:10px;top:50px;width:62px;height:62px"><svg viewBox="0 0 100 100" style="fill:var(--green)"><use href="#sh-cookie4"/></svg></div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 2 · Speaker intro ============ -->
+<section data-label="Intro" id="slide-1">
+<div class="pad">
+  <p class="kicker r"><span class="tag">Speaker Introduction</span> · GDG Noida · Data &amp; GenAI Nexus 8.0</p>
+  <div class="row" style="flex:1;align-items:center;gap:80px">
+    <div class="grow stack">
+      <h2 class="d2 r d1s">Yatin Batra</h2>
+      <div class="r d1s" style="margin-top:30px"><span class="chip tonal-green"><span class="dot" style="background:var(--green)"></span>Senior Android Engineer (SDE-2) · Valeo Health ME</span></div>
+      <p class="lead r d2s" style="margin-top:30px;max-width:980px">Building scalable <b class="ink">Android</b> &amp; <b class="ink">Cross-Platform</b> solutions for millions of users.</p>
+      <div class="stack r d3s" style="margin-top:40px;max-width:820px">
+        <div class="list-row link-row"><span class="tick" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><div class="h3">linkedin.com/in/<b>yatin-batraa</b></div></div>
+        <div class="list-row link-row"><span class="tick" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span><div class="h3">github.com/<b>DeveloperYatin</b></div></div>
+      </div>
+      <p class="small r d4s" style="margin-top:40px">Core Specializations</p>
+      <div class="chips r d4s" style="margin-top:14px;max-width:1000px">
+        <span class="chip">Android SDK</span>
+        <span class="chip">Flutter / Dart</span>
+        <span class="chip">Kotlin</span>
+        <span class="chip">System Design</span>
+        <span class="chip tonal-blue">Google ADK</span>
+        <span class="chip tonal-blue">Agentic AI</span>
+        <span class="chip tonal-blue">LLM Agents</span>
+      </div>
+    </div>
+    <div class="stack" style="width:600px;flex-shrink:0;align-items:center">
+      <div class="p d2s" style="position:relative;width:500px;height:500px">
+        <div class="field-shape spin" style="inset:-30px"><svg viewBox="0 0 100 100" style="fill:var(--surface-2)"><use href="#sh-clover8"/></svg></div>
+        <div style="position:absolute;inset:20px"><img class="shape-photo" src="1776350205316.png" alt="Yatin Batra" style="clip-path:url(#clip-cookie12)"></div>
+        <div style="position:absolute;right:-10px;top:-6px;width:120px;height:120px">
+          <div class="field-shape" style="inset:0"><svg viewBox="0 0 100 100" style="fill:var(--blue)"><use href="#sh-cookie9"/></svg></div>
+          <div style="position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:700;color:#fff">AI</div>
+        </div>
+      </div>
+      <div class="grid-3 r d3s" style="width:100%;margin-top:56px;gap:18px">
+        <div class="card tight" style="padding:26px 20px;text-align:center"><div class="h2">5+</div><div class="small" style="margin-top:4px">Years Exp</div></div>
+        <div class="card tight" style="padding:26px 20px;text-align:center"><div class="h2">10+</div><div class="small" style="margin-top:4px">Projects</div></div>
+        <div class="card tight" style="padding:26px 20px;text-align:center"><div class="h2">∞</div><div class="small" style="margin-top:4px">Curiosity</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>GDG Noida · Data &amp; GenAI Nexus 8.0</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 3 · Session overview ============ -->
+<section data-label="Session Overview" id="slide-2">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--blue)"></span>Session Overview</p>
+  <h2 class="h1 r d1s">What you'll <span class="c-blue">walk away with.</span></h2>
+  <p class="lead r d2s" style="margin-top:28px;font-size:34px">A fully working agent — running locally, calling tools, answering real questions. Here's what it looks like:</p>
+  <div style="flex:1;position:relative;margin-top:34px">
+    <div class="gif-1" style="position:absolute;left:50%;top:0;bottom:0;width:1060px;margin-left:-530px">
+      <div class="window" style="height:100%">
+        <div class="bar"><i></i><i></i><i></i><span>localhost:8000 · ADK Web</span></div>
+        <div class="screen"><img src="assets/adk.gif" alt="ADK Web UI — your agent running locally"></div>
+      </div>
+      <span class="chip tonal-blue" style="position:absolute;left:24px;top:72px">① ADK Web UI</span>
+    </div>
+    <div class="gif-2" style="position:absolute;left:50%;top:0;bottom:0;width:1060px;margin-left:-530px">
+      <div class="window" style="height:100%">
+        <div class="bar"><i></i><i></i><i></i><span>Agent → google_search tool in action</span></div>
+        <div class="screen"><img src="assets/builtin_search.gif" alt="Built-in Search — agent using google_search tool"></div>
+      </div>
+      <span class="chip tonal-green" style="position:absolute;left:24px;top:72px">② Built-in Search Tool</span>
+    </div>
+  </div>
+  <p class="hint r d3s" style="margin-top:22px">This is what you'll build in the next 40 minutes. Let's go.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 4 · Agenda ============ -->
+<section data-label="Agenda" id="slide-3">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--blue)"></span>Agenda</p>
+  <h2 class="h1 r d1s">Three parts. <span class="c-blue">One agent.</span></h2>
+  <div class="r d2s" style="position:relative;height:28px;margin:64px 0 28px">
+    <div style="position:absolute;left:60px;right:60px;top:13px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--red),var(--yellow))"></div>
+    <div class="grid-3" style="position:relative">
+      <div><span class="kdot" style="width:28px;height:28px;margin-left:46px;background:var(--blue);box-shadow:0 0 0 7px var(--bg)"></span></div>
+      <div><span class="kdot" style="width:28px;height:28px;margin-left:46px;background:var(--red);box-shadow:0 0 0 7px var(--bg)"></span></div>
+      <div><span class="kdot" style="width:28px;height:28px;margin-left:46px;background:var(--yellow);box-shadow:0 0 0 7px var(--bg)"></span></div>
+    </div>
+  </div>
+  <div class="grid-3" style="flex:1">
+    <div class="card stack r d2s" style="gap:22px">
+      <span class="chip tonal-blue" style="align-self:flex-start">Part 1 · 8 min</span>
+      <div class="h3">Quick Intro</div>
+      <ul class="bul">
+        <li>What are AI agents?</li>
+        <li>Why agents matter now</li>
+        <li>Chatbots vs autonomous agents</li>
+        <li>Core building blocks</li>
+        <li>Google ADK in 60 seconds</li>
+      </ul>
+    </div>
+    <div class="card stack r d3s" style="gap:22px">
+      <span class="chip tonal-red" style="align-self:flex-start">Part 2 · 40 min</span>
+      <div class="h3">Hands-on Workshop</div>
+      <ul class="bul">
+        <li>Project setup with <code class="code-inline">uv</code></li>
+        <li><code class="code-inline">adk create</code> your first agent</li>
+        <li>Write custom tools</li>
+        <li>Run locally with <code class="code-inline">adk web</code></li>
+        <li>Multi-agent patterns</li>
+        <li>Test &amp; iterate</li>
+      </ul>
+    </div>
+    <div class="card stack r d4s" style="gap:22px">
+      <span class="chip tonal-yellow" style="align-self:flex-start">Part 3 · 12 min</span>
+      <div class="h3">Wrap-up</div>
+      <ul class="bul">
+        <li>What's new in ADK 2.x</li>
+        <li>Best practices</li>
+        <li>Production considerations</li>
+        <li>Q&amp;A + discussion</li>
+        <li>Resources &amp; next steps</li>
+      </ul>
+    </div>
+  </div>
+  <p class="hint r d5s" style="margin-top:28px">≈ 60 minutes total · breaks built into Part 2 between milestones</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 5 · What is an AI agent ============ -->
+<section data-label="What Are Agents" id="slide-4">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--blue)"></span>Part 1 · Foundations</p>
+  <h2 class="h1 r d1s">What is an <span class="c-blue">AI agent?</span></h2>
+  <div class="row r d2s" style="margin-top:44px;gap:28px">
+    <div class="card" style="flex:1.45;display:flex;gap:26px;padding:40px 48px">
+      <div class="c-blue" style="font-size:110px;line-height:.8;font-weight:700">“</div>
+      <p style="margin:0;font-size:33px;line-height:1.38;font-weight:500;color:var(--ink)">A system that uses an <span class="c-blue">LLM</span> as its reasoning engine to <span class="c-yellow">decide which actions to take</span>, executes them via <span class="c-red">tools</span>, and loops until the goal is met.</p>
+    </div>
+    <div class="card tight" style="flex:1;background:var(--surface-2)">
+      <p class="label">Why now?</p>
+      <div class="stack" style="gap:14px;margin-top:18px">
+        <div class="numrow"><b class="c-blue">01</b>Models can plan multi-step tasks reliably</div>
+        <div class="numrow"><b class="c-red">02</b>Function calling &amp; MCP give tools a protocol</div>
+        <div class="numrow"><b class="c-yellow">03</b>Frameworks like ADK make it production-ready</div>
+      </div>
+    </div>
+  </div>
+  <p class="small r d3s" style="margin-top:36px">Chatbot vs Autonomous Agent</p>
+  <div class="grid-2 r d3s" style="margin-top:14px;gap:28px">
+    <div class="card tight">
+      <p class="label dim">— Chatbot —</p>
+      <div class="h3 dim" style="font-size:40px;margin-top:8px">Reactive. Single-turn.</div>
+      <div class="arrows" style="margin-top:16px">
+        <div><b>→</b>User asks, model answers from training data</div>
+        <div><b>→</b>Cannot reach outside the model</div>
+        <div><b>→</b>Stops at "here's information"</div>
+      </div>
+    </div>
+    <div class="card tight tonal-blue">
+      <p class="label c-blue">— Autonomous Agent —</p>
+      <div class="h3" style="font-size:40px;margin-top:8px">Goal-driven. Multi-step.</div>
+      <div class="arrows ink" style="margin-top:16px">
+        <div><b class="c-blue">→</b>User states a goal, agent decomposes it</div>
+        <div><b class="c-blue">→</b>Calls tools — search, code, APIs</div>
+        <div><b class="c-blue">→</b>Loops until the goal is <em>achieved</em></div>
+      </div>
+    </div>
+  </div>
+  <p class="r d4s" style="margin:auto 0 0;text-align:center;font-size:40px;font-weight:600;letter-spacing:-.01em">An LLM answers. <span class="dim">An agent</span> <span class="c-blue">acts.</span></p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 6 · Intro ADK ============ -->
+<section data-label="Intro ADK" id="slide-5">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--blue)"></span>Part 1 · The Framework</p>
+  <h2 class="h1 r d1s">Four blocks. <span class="c-blue">One framework.</span></h2>
+  <p class="small r d2s" style="margin-top:36px">Every agent comes down to these</p>
+  <div class="grid-4 r d2s" style="margin-top:14px;gap:22px">
+    <div class="card tight" style="padding:28px 32px;box-shadow:inset 0 4px 0 var(--blue)"><p class="label c-blue">01 · Tool calling</p><p class="body" style="font-size:23px;line-height:1.4;margin-top:10px">Model emits structured calls — runtime executes, feeds results back.</p></div>
+    <div class="card tight" style="padding:28px 32px;box-shadow:inset 0 4px 0 var(--red)"><p class="label c-red">02 · Reasoning</p><p class="body" style="font-size:23px;line-height:1.4;margin-top:10px">LLM decides which tool, in what order, with which arguments. Plan before acting.</p></div>
+    <div class="card tight" style="padding:28px 32px;box-shadow:inset 0 4px 0 var(--yellow)"><p class="label c-yellow">03 · Memory</p><p class="body" style="font-size:23px;line-height:1.4;margin-top:10px">Session state, scratchpad, long-term store. Keeps the agent coherent across steps.</p></div>
+    <div class="card tight" style="padding:28px 32px;box-shadow:inset 0 4px 0 var(--green)"><p class="label c-green">04 · Workflows</p><p class="body" style="font-size:23px;line-height:1.4;margin-top:10px">Sequential, parallel, branching. Sub-agents as specialists. One agent becomes a system.</p></div>
+  </div>
+  <div class="row r d3s" style="margin-top:38px;align-items:baseline;gap:28px">
+    <p class="label" style="white-space:nowrap">Enter: Google Agent Development Kit</p>
+    <p class="body" style="font-size:27px">An open-source Python framework for building, evaluating, and deploying production-grade agents.</p>
+  </div>
+  <div class="grid-4 r d3s" style="margin-top:20px;gap:22px">
+    <div class="card tight" style="padding:28px 32px;background:var(--surface-2)"><p class="small" style="font-size:21px">Code-first</p><div class="h3" style="font-size:29px;line-height:1.2;margin-top:6px">Just Python.<br>No DSL, no YAML.</div><p class="small" style="font-size:20px;margin-top:10px">Define agents as plain objects — test like any code.</p></div>
+    <div class="card tight" style="padding:28px 32px;background:var(--surface-2)"><p class="small" style="font-size:21px">Batteries included</p><div class="h3" style="font-size:29px;line-height:1.2;margin-top:6px">Search, code exec,<br>custom tools, MCP.</div><p class="small" style="font-size:20px;margin-top:10px">First-party tools + any Python function.</p></div>
+    <div class="card tight" style="padding:28px 32px;background:var(--surface-2)"><p class="small" style="font-size:21px">Model-agnostic</p><div class="h3" style="font-size:29px;line-height:1.2;margin-top:6px">Gemini, GPT,<br>Claude, local.</div><p class="small" style="font-size:20px;margin-top:10px">Optimized for Gemini but pluggable.</p></div>
+    <div class="card tight" style="padding:28px 32px;background:var(--surface-2)"><p class="small" style="font-size:21px">Local → prod</p><div class="h3" style="font-size:29px;line-height:1.2;margin-top:6px"><code class="code-inline">adk web</code> day one.<br>Vertex AI day N.</div><p class="small" style="font-size:20px;margin-top:10px">Built-in dev UI, deploy to Agent Engine when ready.</p></div>
+  </div>
+  <p class="hint r d4s" style="margin-top:auto"><code class="code-inline">$ uv pip install google-adk</code> · one command, you're in.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 7 · Workshop flow ============ -->
+<section data-label="Workshop Flow" id="slide-6">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Part 2 · Hands-on <span class="dim">·</span> <span class="tag">What we'll build together</span></p>
+  <h2 class="h1 r d1s">A <span class="c-red">data analyst agent.</span></h2>
+  <p class="lead r d2s" style="margin-top:26px;font-size:34px;max-width:1500px">Ask your agent a question in English, get back a real answer — backed by web search, data analysis, and custom tools.</p>
+  <div class="card r d3s" style="margin-top:36px;padding:40px 44px;display:flex;align-items:center;gap:18px">
+    <div class="node tonal-blue" style="width:250px"><p class="label c-blue">User</p><p class="nbody ink">"What are the top<br>trends in our data?"</p></div>
+    <svg class="arw" viewBox="0 0 60 24"><path d="M2 12h52M44 3l10 9-10 9"/></svg>
+    <div class="node tonal-red" style="width:300px"><p class="label c-red">Root agent</p><p class="nbody ink"><b>data_analyst_agent</b></p><p class="nbody"><code class="c-blue">gemini-3.5-flash</code></p><p class="nbody">Plans &amp; routes calls</p></div>
+    <svg class="arw" viewBox="0 0 60 24"><path d="M2 12h52M44 3l10 9-10 9"/></svg>
+    <div class="stack" style="gap:12px;width:400px">
+      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>google_search</code></p><p class="nbody">Real-time web lookups</p></div>
+      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>analyze_csv(file, q)</code></p><p class="nbody">Custom data analysis tool</p></div>
+      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>file_upload</code></p><p class="nbody">PDFs &amp; unstructured data</p></div>
+    </div>
+    <svg class="arw" viewBox="0 0 60 24"><path d="M2 12h52M44 3l10 9-10 9"/></svg>
+    <div class="node tonal-green grow"><p class="label c-green">Synthesized answer</p><p class="nbody ink">"Based on your sales.csv,<br>revenue grew 12% MoM.<br>Industry trend confirms this."</p></div>
+  </div>
+  <p class="small r d4s" style="margin-top:36px">Milestones</p>
+  <div class="row r d4s" style="margin-top:14px;gap:14px;flex-wrap:wrap">
+    <span class="chip"><b class="c-red">①</b> Setup</span>
+    <span class="chip"><b class="c-red">②</b> Create agent</span>
+    <span class="chip"><b class="c-red">③</b> Run locally</span>
+    <span class="chip"><b class="c-red">④</b> Custom tools</span>
+    <span class="chip"><b class="c-red">⑤</b> Multi-agent</span>
+    <span class="chip"><b class="c-red">⑥</b> Test</span>
+  </div>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 8 · Prerequisites ============ -->
+<section data-label="Prerequisites" id="slide-7">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Prereq Recap <span class="dim">·</span> <span class="tag">You should already have these</span></p>
+  <h2 class="h1 r d1s">Prerequisites <span class="c-red">checklist.</span></h2>
+  <p class="lead r d2s" style="margin-top:26px;font-size:32px">These were shared ahead — 30 seconds to confirm everyone's ready. Raise a hand if anything's red.</p>
+  <div class="grid-2" style="margin-top:44px;gap:20px 28px">
+    <div class="card tight check r d2s"><span class="tick" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><p class="small">Machine</p><div class="ctext">Laptop or desktop — macOS, Linux, or Windows</div></div></div>
+    <div class="card tight check r d2s"><span class="tick" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><p class="small">Isolation</p><div class="ctext">Virtual environment set up &amp; activatable</div></div></div>
+    <div class="card tight check r d3s"><span class="tick" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><p class="small">Runtime</p><div class="ctext">Python 3.12+ installed (any minor version 3.12.x works)</div></div></div>
+    <div class="card tight check r d3s"><span class="tick" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><p class="small">Framework</p><div class="ctext"><code class="code-inline">google-adk</code> installed in your venv</div></div></div>
+    <div class="card tight check r d4s"><span class="tick" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><p class="small">Package manager</p><div class="ctext"><code class="code-inline">uv</code> installed (fast Python package manager)</div></div></div>
+    <div class="card tight check r d4s"><span class="tick" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><p class="small">API Key</p><div class="ctext">A Gemini API key (via Google AI Studio or <code class="code-inline">GOOGLE_API_KEY</code> env var)</div></div></div>
+  </div>
+  <p class="hint r d5s" style="margin-top:auto">Next slide: a one-shot setup recipe to verify everything in 90 seconds.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 9 · Project setup ============ -->
+<section data-label="Project Setup" id="slide-8">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Milestone ① · Setup</p>
+  <h2 class="h1 r d1s">Setup in <span class="c-red">six commands.</span></h2>
+  <div class="grid-2" style="margin-top:44px;gap:24px 28px">
+<pre class="code sm r d2s"><div class="file">Step 1 · Verify tooling</div><span class="cm"># confirm Python &amp; uv are on PATH</span>
+<span class="k">$</span> python3 --version
+<span class="cm">Python 3.12.x</span>
+<span class="k">$</span> uv --version</pre>
+<pre class="code sm r d2s"><div class="file">Step 3 · Virtual env</div><span class="cm"># create &amp; activate</span>
+<span class="k">$</span> uv venv
+<span class="k">$</span> source .venv/bin/activate
+<span class="cm">(.venv) $</span> <span class="s">ready</span></pre>
+<pre class="code sm r d3s"><div class="file">Step 2 · Project folder</div><span class="k">$</span> mkdir -p ai-agents-adk &amp;&amp; cd ai-agents-adk</pre>
+<pre class="code sm r d3s"><div class="file">Step 4 · Install ADK</div><span class="k">$</span> uv pip install google-adk --no-cache</pre>
+  </div>
+  <div class="card tight tonal-blue r d4s" style="margin-top:26px;display:flex;gap:26px;align-items:center;padding:26px 36px">
+    <div class="icon-tile sm" style="background:var(--blue);color:#0F1114"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></div>
+    <div><p class="label c-blue">Windows users</p><p class="body ink" style="font-size:26px;margin-top:4px">Use <code class="code-inline">.venv\Scripts\activate</code> instead of <code class="code-inline">source .venv/bin/activate</code> — everything else is identical across OSes.</p></div>
+  </div>
+  <p class="hint r d5s" style="margin-top:auto">👉 Once <code class="code-inline">google-adk</code> installs cleanly, give a thumbs-up in chat. We move together.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 10 · Creating agents ============ -->
+<section data-label="Creating Agents" id="slide-9">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Milestone ② · Create</p>
+  <h2 class="h1 r d1s">Your <span class="c-red">first agent.</span></h2>
+  <div class="row" style="margin-top:40px;gap:28px;align-items:stretch">
+    <div class="stack" style="flex:1;gap:24px">
+<pre class="code xs r d2s" style="font-size:19px"><div class="file">Scaffold via CLI</div><span class="k">$</span> adk create data_analyst_agent
+<span class="cm">? Model: 1 → gemini-3.5-flash</span>
+<span class="cm">? Backend: Google AI</span>
+<span class="cm">? Type: 2 → Code</span>
+<span class="s">✓ created data_analyst_agent/</span></pre>
+<pre class="code xs r d3s" style="font-size:19px;flex:1"><div class="file">What you get</div>data_analyst_agent/
+├── <span class="k">__init__.py</span>
+├── <span class="k">agent.py</span>   <span class="cm"># ← your root_agent lives here</span>
+├── <span class="k">.env</span>       <span class="cm"># API key config</span>
+└── <span class="k">tools.py</span>   <span class="cm"># ← you add this: custom tools</span></pre>
+    </div>
+<pre class="code xs r d2s" style="flex:1;font-size:19px"><div class="file">agent.py — the heart of it</div><span class="k">from</span> google.adk.agents <span class="k">import</span> <span class="t">Agent</span>
+
+root_agent = <span class="t">Agent</span>(
+  model=<span class="s">"gemini-3.5-flash"</span>,
+  name=<span class="s">"data_analyst_agent"</span>,
+  description=(
+    <span class="s">"Analyzes data, answers questions"</span>
+    <span class="s">"using search and custom tools."</span>
+  ),
+  instruction=(
+    <span class="s">"You are an expert data analyst."</span>
+    <span class="s">"Use tools to find and analyze data."</span>
+    <span class="s">"Always cite your sources."</span>
+  ),
+  tools=[],  <span class="cm"># ← we'll add tools next</span>
+)</pre>
+  </div>
+  <div class="card tight tonal-red r d4s" style="margin-top:24px;padding:24px 36px">
+    <p class="body ink" style="font-size:27px"><b class="c-red">Five fields.</b> That's a working agent — model, name, description, instruction, tools. Everything else is detail.</p>
+    <p class="small" style="margin-top:6px">👉 Run <code class="code-inline">adk create data_analyst_agent</code> now — give a thumbs-up when done.</p>
+  </div>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 11 · Running locally ============ -->
+<section data-label="Running Locally" id="slide-10">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Milestone ③ · Run</p>
+  <h2 class="h1 r d1s">Run it. <span class="c-red">Watch it think.</span></h2>
+<pre class="code r d2s" style="margin-top:40px;font-size:30px;padding:28px 44px"><div class="file">The dev loop</div><span class="cm">(.venv) $</span> <span class="k">adk web</span>
+<span class="cm">→ ADK dev UI ready at</span> <span class="s">http://localhost:8000</span></pre>
+  <div class="row" style="margin-top:28px;gap:28px;flex:1;min-height:0">
+    <div class="window r d3s" style="flex:1.45">
+      <div class="bar"><i></i><i></i><i></i><span>localhost:8000  ·  ADK Web</span></div>
+      <div class="screen chat">
+        <div><b class="c-blue">YOU →</b> What are the top selling categories in sales.csv?</div>
+        <div class="mono c-yellow">⚙ TOOL CALL · analyze_csv(file="sales.csv", question="top categories")</div>
+        <div class="mono c-yellow">⚙ TOOL CALL · google_search(query="retail category trends 2025")</div>
+        <div class="mono c-green">✓ Results returned</div>
+        <div class="ink" style="margin-top:8px"><b class="c-red">AGENT →</b> Top 3 categories by revenue: Electronics ($412k), Clothing ($301k), Home &amp; Garden ($289k). Industry data shows electronics growing 15% YoY.</div>
+      </div>
+    </div>
+    <div class="stack r d4s" style="flex:1">
+      <p class="small">What the dev UI gives you</p>
+      <div class="list-row ui"><span class="tick" style="background:var(--blue)">▶</span><div><div class="ink"><b class="c-blue">Chat</b> — talk to your agent live</div><div class="small">No frontend code needed.</div></div></div>
+      <div class="list-row ui"><span class="tick" style="background:var(--red)">▶</span><div><div class="ink"><b class="c-red">Trace</b> — every tool call, in order</div><div class="small">Inputs, outputs, latency, errors.</div></div></div>
+      <div class="list-row ui"><span class="tick" style="background:var(--yellow)">▶</span><div><div class="ink"><b class="c-yellow">Inspect</b> — see the raw prompt &amp; response</div><div class="small">Debug instructions in real time.</div></div></div>
+      <div class="list-row ui"><span class="tick" style="background:var(--green)">▶</span><div><div class="ink"><b class="c-green">Reload</b> — edit <code class="code-inline">agent.py</code>, refresh, retry</div></div></div>
+    </div>
+  </div>
+  <p class="hint r d5s" style="margin-top:22px">First successful answer = a working agent. Now let's add custom tools.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 12 · Custom tools ============ -->
+<section data-label="Custom Tools" id="slide-11">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Milestone ④ · Custom Tools</p>
+  <h2 class="h1 r d1s">Write <span class="c-red">your own tools.</span></h2>
+  <p class="lead r d2s" style="margin-top:18px;font-size:30px">Any Python function with type hints + a docstring becomes a tool the agent can call.</p>
+  <div class="row" style="margin-top:22px;gap:28px;align-items:stretch">
+<pre class="code xs r d2s" style="flex:1.6;font-size:14.5px;line-height:1.34;padding:18px 28px"><div class="file" style="margin-bottom:6px">tools.py — custom data analyst tools</div><span class="k">def</span> <span class="f">analyze_csv</span>(file_path: <span class="t">str</span>, question: <span class="t">str</span>) -> <span class="t">dict</span>:
+    <span class="cm">"""Analyze a CSV file and answer a question about it.</span>
+    <span class="cm">Args:</span>
+        <span class="cm">file_path: Path to the CSV file.</span>
+        <span class="cm">question: The analytical question to answer.</span>
+    <span class="cm">Returns: Dict with the analysis result.</span>
+    <span class="cm">"""</span>
+    <span class="k">import</span> pandas <span class="k">as</span> pd
+    df = pd.<span class="f">read_csv</span>(file_path)
+    <span class="k">return</span> {<span class="s">"rows"</span>: <span class="f">len</span>(df), <span class="s">"columns"</span>: <span class="f">list</span>(df.columns)}
+
+<span class="k">def</span> <span class="f">calculate_metrics</span>(data: <span class="t">list</span>[<span class="t">float</span>], metric: <span class="t">str</span>) -> <span class="t">dict</span>:
+    <span class="cm">"""Calculate a statistical metric on a list of numbers.</span>
+    <span class="cm">Args:</span>
+        <span class="cm">data: List of numeric values to analyze.</span>
+        <span class="cm">metric: One of "mean", "median", "sum", "growth".</span>
+    <span class="cm">Returns: Dict with the computed metric value.</span>
+    <span class="cm">"""</span>
+    <span class="k">import</span> statistics
+    ops = {<span class="s">"mean"</span>: statistics.mean, <span class="s">"median"</span>: statistics.median,
+           <span class="s">"sum"</span>: <span class="f">sum</span>, <span class="s">"growth"</span>: <span class="k">lambda</span> d: (d[-<span class="n">1</span>] - d[<span class="n">0</span>]) / d[<span class="n">0</span>] * <span class="n">100</span>}
+    <span class="k">if</span> metric <span class="k">not in</span> ops:
+        <span class="k">return</span> {<span class="s">"error"</span>: <span class="s">f"Unknown metric '{metric}'. Use one of {list(ops)}."</span>}
+    <span class="k">return</span> {<span class="s">"metric"</span>: metric, <span class="s">"value"</span>: ops[metric](data)}</pre>
+    <div class="stack" style="flex:1;gap:20px">
+<pre class="code xs r d3s" style="font-size:15.5px;line-height:1.36;padding:20px 30px"><div class="file" style="margin-bottom:8px">Wire it in — agent.py</div><span class="k">from</span> .tools <span class="k">import</span> (
+  analyze_csv,
+  calculate_metrics,
+)
+
+root_agent = <span class="t">Agent</span>(
+  ...
+  tools=[analyze_csv, calculate_metrics],
+)</pre>
+      <div class="card tight r d4s" style="flex:1;padding:26px 32px">
+        <p class="small">Rules for custom tools</p>
+        <div class="ticks" style="margin-top:10px">
+          <div><b class="c-green">✓</b>Type hints on all params &amp; return</div>
+          <div><b class="c-green">✓</b>Docstring describes <em>when</em> to use it</div>
+          <div><b class="c-green">✓</b>Args section documents each param</div>
+          <div><b class="c-green">✓</b>Return a dict or simple type</div>
+          <div><b class="c-green">✓</b>Return an error, don't raise — the agent retries</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="body r d5s" style="margin-top:16px;text-align:center;font-size:24px">The model reads your <b class="ink">docstring + type hints</b> to decide when and how to call the tool. <span class="dim">Think of docstrings as prompts for the model.</span></p>
+  <p class="hint r d5s" style="margin-top:2px;font-size:22px">👉 Create <code class="code-inline">tools.py</code> with your functions, import in <code class="code-inline">agent.py</code>, reload <code class="code-inline">adk web</code>.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 13 · Tool integration ============ -->
+<section data-label="Tool Integration" id="slide-12">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Milestone ④ · Integration</p>
+  <h2 class="h1 r d1s">Wire it <span class="c-red">all together.</span></h2>
+  <div class="row" style="margin-top:24px;gap:28px;align-items:flex-start">
+<pre class="code xs r d2s" style="flex:1.55;font-size:14.5px;line-height:1.34;padding:20px 30px"><div class="file" style="margin-bottom:10px">agent.py — full data analyst with tools</div><span class="k">from</span> google.adk.agents <span class="k">import</span> <span class="t">Agent</span>
+<span class="k">from</span> google.adk.tools <span class="k">import</span> google_search, <span class="t">AgentTool</span>
+<span class="k">from</span> .tools <span class="k">import</span> analyze_csv, calculate_metrics
+
+<span class="cm"># Sub-agent for web research</span>
+search_agent = <span class="t">Agent</span>(
+  name=<span class="s">"search_agent"</span>,
+  model=<span class="s">"gemini-3.5-flash"</span>,
+  instruction=<span class="s">"Search the web for data and trends. Cite sources."</span>,
+  tools=[google_search],
+)
+
+<span class="cm"># Root agent — the data analyst</span>
+root_agent = <span class="t">Agent</span>(
+  model=<span class="s">"gemini-3.5-flash"</span>,
+  name=<span class="s">"data_analyst_agent"</span>,
+  instruction=(
+    <span class="s">"You are an expert data analyst. Use search"</span>
+    <span class="s">"for market trends. Use analyze_csv for local"</span>
+    <span class="s">"data files. Always cite your sources."</span>
+  ),
+  tools=[
+    <span class="f">AgentTool</span>(search_agent),
+    analyze_csv,
+    calculate_metrics,
+  ],
+)</pre>
+    <div class="stack" style="flex:1;gap:12px">
+      <p class="small r d2s" style="font-size:22px">Three flavors of tool</p>
+      <div class="card tight flavor r d2s" style="--accent:var(--blue)"><p class="label c-blue">Built-in</p><div class="ftitle"><code class="code-inline">google_search</code>, <code class="code-inline">code_exec</code></div><p class="small">First-party tools. Import and pass to <code>tools=[…]</code>.</p></div>
+      <div class="card tight flavor r d3s" style="--accent:var(--yellow)"><p class="label c-yellow">Custom Python Functions</p><div class="ftitle"><code class="code-inline">analyze_csv</code>, <code class="code-inline">calculate_metrics</code></div><p class="small">Any typed function — docstring becomes the tool schema for the model.</p></div>
+      <div class="card tight flavor r d4s" style="--accent:var(--red)"><p class="label c-red">MCP Servers</p><div class="ftitle">External tool servers via protocol</div><p class="small">Plug in databases, APIs, file systems — any MCP-compatible server.</p></div>
+      <div class="card tight tonal-blue r d5s" style="padding:18px 28px;border-radius:var(--r-md)"><p class="body ink" style="font-size:21px;line-height:1.38"><b class="c-blue">Pro tip:</b> Use <code class="code-inline">AgentTool(sub_agent)</code> to wrap any agent as a tool — the root agent can delegate to specialists.</p></div>
+    </div>
+  </div>
+  <p class="hint r d5s" style="margin-top:auto;font-size:24px">Reload <code class="code-inline">adk web</code> → ask "Analyze my sales.csv" → watch the tool call light up.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 14 · The autonomous loop ============ -->
+<section data-label="Workflow" id="slide-13">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>The Loop</p>
+  <h2 class="h1 r d1s">The <span class="c-red">autonomous loop.</span></h2>
+  <p class="lead r d2s" style="margin-top:22px;font-size:32px">What actually happens between "user prompt" and "final answer" — what makes it <em>autonomous</em>.</p>
+  <div class="loop" style="margin:34px auto 0">
+    <div class="loop-glow-ring"></div>
+    <div class="travel-dot"></div>
+    <div class="travel-dot-2"></div>
+    <div class="arc arc-1" style="left:760px;top:65px;border-top:4px solid var(--blue);border-right:4px solid var(--yellow);border-radius:0 60px 0 0"></div>
+    <div class="arc arc-2" style="left:760px;top:280px;border-right:4px solid var(--yellow);border-bottom:4px solid var(--green);border-radius:0 0 60px 0"></div>
+    <div class="arc arc-3" style="left:340px;top:280px;border-bottom:4px solid var(--green);border-left:4px solid var(--red);border-radius:0 0 0 60px"></div>
+    <div class="arc arc-4" style="left:340px;top:65px;border-top:4px solid var(--blue);border-left:4px solid var(--red);border-radius:60px 0 0 0"></div>
+    <div class="hub-wrap p d1s" style="left:400px;top:160px"><div class="center-hub"><p class="label c-blue" style="font-size:20px">ReAct loop</p><div style="font-size:32px;font-weight:650;letter-spacing:-.01em">Think · Act · Observe</div></div></div>
+    <div class="station p d2s" style="left:400px;top:0"><div class="st node-plan tonal-blue"><p class="label c-blue">01 · Plan</p><div class="ink">Decompose the goal.</div><div class="small">"I need to analyze sales → call analyze_csv"</div></div></div>
+    <div class="station p d3s" style="left:800px;top:160px"><div class="st node-act tonal-yellow"><p class="label c-yellow">02 · Act</p><div class="ink">Emit a tool call.</div><div class="small"><code>analyze_csv(file="sales.csv", ...)</code></div></div></div>
+    <div class="station p d4s" style="left:400px;top:320px"><div class="st node-observe tonal-green"><p class="label c-green">03 · Observe</p><div class="ink">Read the tool's output.</div><div class="small"><code>{"rows": 1200, "top_category": "Electronics"}</code></div></div></div>
+    <div class="station p d5s" style="left:0;top:160px"><div class="st node-decide tonal-red"><p class="label c-red">04 · Decide</p><div class="ink">Done, or loop again?</div><div class="small">If goal met → reply. Else → plan again.</div></div></div>
+  </div>
+  <div class="card tight outline r d6s" style="margin-top:34px;padding:22px 36px;display:flex;gap:22px;align-items:center;box-shadow:inset 0 0 0 2px rgba(197,138,249,.45)">
+    <p class="label" style="color:var(--purple-hi);white-space:nowrap">Exit condition →</p>
+    <p class="body ink" style="font-size:26px">When the model judges the goal complete, it stops calling tools and emits a final response to the user.</p>
+  </div>
+  <p class="hint r d6s" style="margin-top:auto;font-size:24px">Instructions shape <em>when</em> and <em>how</em> to use tools. Writing them well = 80% of agent quality.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 15 · Multi-agent ============ -->
+<section data-label="Multi-Agent" id="slide-14">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Multi-Agent Patterns</p>
+  <h2 class="h1 r d1s">From one agent <span class="c-red">to a team.</span></h2>
+  <p class="lead r d2s" style="margin-top:22px;font-size:32px">The same primitive — an Agent — composes. Sub-agents become tools of an orchestrator agent.</p>
+  <div class="stack" style="align-items:center;margin-top:40px">
+    <div class="card tight tonal-blue p d2s" style="width:440px;text-align:center;padding:24px 30px">
+      <p class="label c-blue">Orchestrator</p>
+      <div class="h3" style="font-size:36px;margin-top:4px"><code>root_agent</code></div>
+      <p class="small" style="margin-top:2px">decomposes &amp; routes</p>
+    </div>
+    <svg class="r d3s" viewBox="0 0 1700 70" style="width:1700px;height:70px;display:block" fill="none" stroke="var(--outline-2)" stroke-width="3" stroke-linecap="round"><path d="M850 0v35M274 35h1152M274 35v35M850 35v35M1426 35v35"/></svg>
+    <div class="grid-3" style="width:100%;gap:28px">
+      <div class="card tight r d3s" style="box-shadow:inset 0 4px 0 var(--blue)"><p class="small">Specialist</p><div class="h3" style="font-size:36px;margin-top:4px"><code>search_agent</code></div><p class="body" style="font-size:25px;margin-top:10px">Market research &amp; trends. Owns <code class="code-inline">google_search</code>.</p></div>
+      <div class="card tight r d4s" style="box-shadow:inset 0 4px 0 var(--yellow)"><p class="small">Specialist</p><div class="h3" style="font-size:36px;margin-top:4px"><code>data_agent</code></div><p class="body" style="font-size:25px;margin-top:10px">CSV &amp; file analysis. Owns <code class="code-inline">analyze_csv</code>.</p></div>
+      <div class="card tight r d5s" style="box-shadow:inset 0 4px 0 var(--green)"><p class="small">Specialist</p><div class="h3" style="font-size:36px;margin-top:4px"><code>metrics_agent</code></div><p class="body" style="font-size:25px;margin-top:10px">Stats &amp; computations. Owns <code class="code-inline">calculate_metrics</code>.</p></div>
+    </div>
+  </div>
+  <div class="grid-3 r d5s" style="margin-top:30px;gap:28px">
+    <p class="body" style="font-size:25px"><b class="ink">Router</b> — orchestrator picks <em>one</em> specialist per turn.</p>
+    <p class="body" style="font-size:25px"><b class="ink">Pipeline</b> — specialists run in sequence, output → input.</p>
+    <p class="body" style="font-size:25px"><b class="ink">Parallel</b> — fan out, fan in for synthesis.</p>
+  </div>
+  <p class="hint r d6s" style="margin-top:auto;font-size:24px">Same code shape: <code class="code-inline">Agent(... tools=[AgentTool(other_agent), ...])</code></p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 16 · Execute & test ============ -->
+<section data-label="Execute Test" id="slide-15">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Milestone ⑥ · Test</p>
+  <h2 class="h1 r d1s">Drive it. Break it. <span class="c-red">Tune it.</span></h2>
+  <p class="small r d2s" style="margin-top:40px">Try these prompts in <code class="code-inline">adk web</code></p>
+  <div class="grid-3" style="margin-top:14px;gap:24px">
+    <div class="card tight stack r d2s" style="gap:14px"><p class="label c-blue">Prompt 01 · Web research</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"What are the top e-commerce trends for 2025? Cite sources."</div><p class="small" style="margin-top:auto">→ should trigger <code>google_search</code></p></div>
+    <div class="card tight stack r d3s" style="gap:14px"><p class="label c-yellow">Prompt 02 · Data analysis</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"Analyze sales.csv — what are the top 3 categories by revenue?"</div><p class="small" style="margin-top:auto">→ should call <code>analyze_csv</code></p></div>
+    <div class="card tight stack r d4s" style="gap:14px"><p class="label c-red">Prompt 03 · Mixed</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"Compare our sales data with industry growth trends and give a summary."</div><p class="small" style="margin-top:auto">→ should use BOTH tools, then synthesize</p></div>
+  </div>
+  <div class="card tight r d5s" style="margin-top:24px;background:var(--surface-2)">
+    <p class="small">What "working" looks like in the trace</p>
+    <div class="grid-2" style="margin-top:12px;gap:40px">
+      <div class="ticks">
+        <div><b class="c-green">✓</b>Agent picks the right tool for the question.</div>
+        <div><b class="c-green">✓</b>Tool calls have correct arguments.</div>
+        <div><b class="c-green">✓</b>Failed tool call → agent retries with a fix.</div>
+        <div><b class="c-green">✓</b>Final answer cites sources when using search.</div>
+      </div>
+      <div class="ticks">
+        <div><b class="c-red">✗</b>Uses search when a custom tool is better → refine instructions.</div>
+        <div><b class="c-red">✗</b>Skips tools and answers from memory → add "always use tools".</div>
+        <div><b class="c-red">✗</b>Endless tool loop → cap <code class="code-inline">ADK_MAX_LLM_CALLS</code>.</div>
+        <div><b class="c-red">✗</b>Wrong arguments → improve docstrings.</div>
+      </div>
+    </div>
+  </div>
+  <p class="r d6s" style="margin:auto 0 0;text-align:center;font-size:38px;font-weight:600;letter-spacing:-.01em">🎉 If you're here — <span class="c-green">you've shipped an agent.</span> Pause &amp; celebrate.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ What's new in ADK 2.x ============ -->
+<section data-label="New in ADK 2" id="slide-adk2">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--yellow)"></span>Part 3 · What's new <span class="dim">·</span> <span class="tag">google-adk 2.16.1 · Dec 2026</span></p>
+  <h2 class="h1 r d1s">ADK 2 adds <span class="c-yellow">guardrails and graphs.</span></h2>
+  <p class="lead r d2s" style="margin-top:20px;font-size:30px">Everything you built today runs unchanged on the latest ADK. Three additions worth trying next:</p>
+  <div class="row" style="margin-top:30px;gap:28px;align-items:stretch">
+    <div class="stack" style="flex:1;gap:22px">
+<pre class="code xs r d2s" style="font-size:17px"><div class="file">① Human approval — agent.py</div>tools=[
+  analyze_csv,
+  <span class="t">FunctionTool</span>(save_report, require_confirmation=<span class="k">True</span>),
+]</pre>
+      <p class="small r d2s" style="margin-top:-8px">Agent pauses for yes/no before the write; <code class="code-inline">adk web</code> shows a dialog.</p>
+<pre class="code xs r d3s" style="font-size:17px"><div class="file">② Bound the loop — .env</div>ADK_MAX_LLM_CALLS=<span class="n">25</span>   <span class="cm"># default: 500 per run</span></pre>
+      <p class="small r d3s" style="margin-top:-8px">Same cap in code: <code class="code-inline">RunConfig(max_llm_calls=25)</code></p>
+    </div>
+    <div class="stack" style="flex:1.25;gap:14px">
+<pre class="code xs r d3s" style="font-size:16px;line-height:1.4"><div class="file">③ Graph workflows — new in 2.0</div><span class="k">from</span> google.adk <span class="k">import</span> <span class="t">Agent</span>, <span class="t">Workflow</span>
+
+file_picker = <span class="t">Agent</span>(name=<span class="s">"file_picker"</span>, ...)
+
+<span class="k">def</span> <span class="f">run_analysis</span>(node_input: <span class="t">str</span>) -> <span class="t">str</span>:
+    <span class="cm"># plain Python step, no LLM call</span>
+    <span class="k">return</span> json.<span class="f">dumps</span>(<span class="f">analyze_csv</span>(node_input, <span class="s">"revenue"</span>))
+
+report_writer = <span class="t">Agent</span>(name=<span class="s">"report_writer"</span>, ...)
+
+root_agent = <span class="t">Workflow</span>(
+  name=<span class="s">"sales_report"</span>,
+  edges=[(<span class="s">"START"</span>, file_picker, run_analysis, report_writer)],
+)</pre>
+      <p class="small r d4s">Each node's output becomes the next node's input.</p>
+    </div>
+  </div>
+  <p class="hint r d5s" style="margin-top:auto">Let the <b class="ink">agent</b> decide <em>what</em> to do — let the <b class="ink">graph</b> guarantee <em>the order</em>.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 17 · Best practices ============ -->
+<section data-label="Best Practices" id="slide-16">
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--yellow)"></span>Part 3 · Production</p>
+  <h2 class="h1 r d1s">Demo → <span class="c-yellow">production.</span></h2>
+  <div class="grid-3" style="margin-top:40px;gap:22px">
+    <div class="card tight stack r d2s" style="gap:10px;padding:30px 40px"><span class="step-num" style="background:var(--yellow)">01</span><div class="h3" style="font-size:34px;margin-top:6px">Short, sharp instructions</div><p class="body" style="font-size:24px;line-height:1.4">Imperative + measurable: "Always cite sources. Use tools before answering." Avoid prose paragraphs.</p></div>
+    <div class="card tight stack r d2s" style="gap:10px;padding:30px 40px"><span class="step-num" style="background:var(--yellow)">02</span><div class="h3" style="font-size:34px;margin-top:6px">Tool docs are prompts</div><p class="body" style="font-size:24px;line-height:1.4">The model reads your function's docstring &amp; type hints. Write them for the model, not just for humans.</p></div>
+    <div class="card tight stack r d3s" style="gap:10px;padding:30px 40px"><span class="step-num" style="background:var(--yellow)">03</span><div class="h3" style="font-size:34px;margin-top:6px">Bound the loop</div><p class="body" style="font-size:24px;line-height:1.4">Cap iterations, cap tokens, cap tool retries. An agent without limits is a runaway bill.</p></div>
+    <div class="card tight stack r d3s" style="gap:10px;padding:30px 40px"><span class="step-num" style="background:var(--yellow)">04</span><div class="h3" style="font-size:34px;margin-top:6px">Human in the loop</div><p class="body" style="font-size:24px;line-height:1.4">Destructive actions (writes, deletes, sends) get an approval gate. Reads can be autonomous.</p></div>
+    <div class="card tight stack r d4s" style="gap:10px;padding:30px 40px"><span class="step-num" style="background:var(--yellow)">05</span><div class="h3" style="font-size:34px;margin-top:6px">Trace + evaluate</div><p class="body" style="font-size:24px;line-height:1.4">Log every step. Build an eval set of canonical prompts. Watch regressions when you change instructions.</p></div>
+    <div class="card tight stack r d4s" style="gap:10px;padding:30px 40px"><span class="step-num" style="background:var(--yellow)">06</span><div class="h3" style="font-size:34px;margin-top:6px">Least-privilege auth</div><p class="body" style="font-size:24px;line-height:1.4">Service accounts scoped per tool. Read-only by default. Audit what the agent did, not just what it said.</p></div>
+  </div>
+  <p class="hint r d5s" style="margin-top:auto">Treat agents like junior engineers with root access — supervise accordingly.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 18 · Q&A ============ -->
+<section data-label="Q&amp;A" id="slide-17">
+<div class="field-shape spin" style="right:-200px;top:-220px;width:820px;height:820px"><svg viewBox="0 0 100 100" style="fill:var(--surface)"><use href="#sh-cookie12"/></svg></div>
+<div class="pad">
+  <p class="kicker r"><span class="kdot" style="background:var(--yellow)"></span>Open Floor <span class="dim">·</span> <span class="tag">Discussion · 10–15 minutes</span></p>
+  <h2 class="r d1s" style="font-size:200px;line-height:.92;font-weight:700;letter-spacing:-.03em;margin:10px 0 0;font-variation-settings:'ROND' 100">Q<span class="c-yellow">&amp;</span>A.</h2>
+  <p class="small r d2s" style="margin-top:34px">Prompts to get us started</p>
+  <div class="grid-3" style="margin-top:14px;gap:24px;flex:1">
+    <div class="card stack r d2s" style="padding:40px 44px"><div class="c-blue" style="font-size:90px;line-height:.7;font-weight:700">“</div><p class="ink" style="font-size:30px;line-height:1.36;font-weight:500;margin:18px 0 0">What's <span class="c-blue">one workflow at your job</span> you'd hand to an agent first — and what's the riskiest tool call it would need to make?</p><p class="small" style="margin-top:auto">→ Personal</p></div>
+    <div class="card stack r d3s" style="padding:40px 44px"><div class="c-red" style="font-size:90px;line-height:.7;font-weight:700">“</div><p class="ink" style="font-size:30px;line-height:1.36;font-weight:500;margin:18px 0 0">Where would you <span class="c-red">draw the line</span> between agent-decides and human-approves? Read-only OK? Email send?</p><p class="small" style="margin-top:auto">→ Safety</p></div>
+    <div class="card stack r d4s" style="padding:40px 44px"><div class="c-yellow" style="font-size:90px;line-height:.7;font-weight:700">“</div><p class="ink" style="font-size:30px;line-height:1.36;font-weight:500;margin:18px 0 0">How would you <span class="c-yellow">measure</span> whether your agent is actually better than the human workflow it replaced?</p><p class="small" style="margin-top:auto">→ Evaluation</p></div>
+  </div>
+  <p class="hint r d5s" style="margin-top:26px">Mic's open. Type questions in chat too — we'll get to them.</p>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 19 · Closing ============ -->
+<section data-label="Closing" id="slide-18">
+<div class="field-shape spin" style="right:-260px;bottom:-320px;width:1000px;height:1000px"><svg viewBox="0 0 100 100" style="fill:var(--surface)"><use href="#sh-clover8"/></svg></div>
+<div class="pad">
+  <p class="kicker r"><span class="g4"><i></i><i></i><i></i><i></i></span>Fin. <span class="dim">·</span> <span class="tag">That's the workshop</span></p>
+  <h2 class="r d1s" style="font-size:160px;line-height:.92;font-weight:700;letter-spacing:-.03em;margin:14px 0 0;font-variation-settings:'ROND' 100">Thank you. <span class="c-blue">Go ship.</span></h2>
+  <p class="lead r d2s" style="margin-top:30px">You now have a working agent on your laptop — keep iterating on it this week.</p>
+  <p class="small r d3s" style="margin-top:50px">Resources to keep building</p>
+  <div class="grid-2" style="margin-top:14px;gap:22px 28px">
+    <div class="card tight res r d3s" style="--accent:var(--blue)"><p class="label c-blue">▶ ADK Getting Started</p><div class="rurl">google.github.io/adk-docs/get-started</div></div>
+    <div class="card tight res r d3s" style="--accent:var(--red)"><p class="label c-red">▶ ADK official docs</p><div class="rurl">google.github.io/adk-docs<br>github.com/google/adk-python</div></div>
+    <div class="card tight res r d4s" style="--accent:var(--yellow)"><p class="label c-yellow">▶ Sample agents</p><div class="rurl">github.com/google/adk-samples</div><p class="small" style="margin-top:4px">data analyst · customer service · RAG · multi-agent</p></div>
+    <div class="card tight res r d4s" style="--accent:var(--green)"><p class="label c-green">▶ Deploy when ready</p><div class="rurl">cloud.google.com/vertex-ai/generative-ai/<br>docs/agent-engine/overview</div></div>
+  </div>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
+</section>
+
+</deck-stage>
+</body>
+</html>
