@@ -289,21 +289,27 @@ section[data-deck-active] .adk-cursor { animation: adkCursor 1.1s steps(1) 2s in
   <p class="kicker r"><span class="kdot" style="background:var(--blue)"></span>Session Overview</p>
   <h2 class="h1 r d1s">What you'll <span class="c-blue">walk away with.</span></h2>
   <p class="lead r d2s" style="margin-top:28px;font-size:34px">A fully working agent — running locally, calling tools, answering real questions. Here's what it looks like:</p>
-  <div style="flex:1;position:relative;margin-top:34px">
-    <div class="gif-1" style="position:absolute;left:50%;top:0;bottom:0;width:1060px;margin-left:-530px">
+  <div class="row" style="flex:1;margin-top:34px;gap:32px;align-items:stretch">
+  <div style="flex:1;position:relative">
+    <div class="gif-1" style="position:absolute;inset:0">
       <div class="window" style="height:100%">
         <div class="bar"><i></i><i></i><i></i><span>localhost:8000 · ADK Web</span></div>
         <div class="screen"><img src="assets/adk.gif" alt="ADK Web UI — your agent running locally"></div>
       </div>
       <span class="chip tonal-blue" style="position:absolute;left:24px;top:72px">① ADK Web UI</span>
     </div>
-    <div class="gif-2" style="position:absolute;left:50%;top:0;bottom:0;width:1060px;margin-left:-530px">
+    <div class="gif-2" style="position:absolute;inset:0">
       <div class="window" style="height:100%">
         <div class="bar"><i></i><i></i><i></i><span>Agent → google_search tool in action</span></div>
         <div class="screen"><img src="assets/builtin_search.gif" alt="Built-in Search — agent using google_search tool"></div>
       </div>
       <span class="chip tonal-green" style="position:absolute;left:24px;top:72px">② Built-in Search Tool</span>
     </div>
+  </div>
+  <div class="card stack p d3s" style="width:360px;flex-shrink:0;align-items:center;justify-content:center;gap:22px;padding:30px 28px;background:var(--surface-2)">
+    <div class="qr" style="--ring:var(--green)"><img style="width:250px;height:250px" src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&amp;data=https://gist.github.com/DeveloperYatin/90c1c082c7138b716def4425291a738d" alt="QR code for the workshop guide on GitHub Gist"></div>
+    <div style="text-align:center"><div class="h3" style="font-size:30px">Workshop guide</div><div class="small" style="font-size:21px;margin-top:6px">Every command &amp; code sample — follow along</div></div>
+  </div>
   </div>
   <p class="hint r d3s" style="margin-top:22px">This is what you'll build in the next 40 minutes. Let's go.</p>
 </div>
