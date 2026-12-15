@@ -1,3 +1,6 @@
 sample/
 .DS_Store
 .idea/
+
+# Local workshop guides (published as gists, not on the site)
+guide/

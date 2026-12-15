@@ -79,6 +79,7 @@
 .flavor .small { font-size: 19px; line-height: 1.35; }
 
 /* Resources */
+.res.sm-res .rurl { font-size: 21px; }
 .res { box-shadow: inset 5px 0 0 var(--accent); padding: 26px 36px; border-radius: var(--r-md); }
 .res .label { font-size: 21px; }
 .res .rurl { font-family: var(--mono); font-size: 24px; color: var(--ink); margin-top: 8px; line-height: 1.35; }
@@ -88,18 +89,31 @@
 .adk-s { fill: none; stroke-width: 32; stroke-linecap: round; stroke-linejoin: round; }
 .adk-draw { stroke-dasharray: 1 1.2; }
 .adk-eye, .adk-pop { transform-box: fill-box; transform-origin: center; }
-#slide-0[data-deck-active] .adk-draw { animation: adkDraw 1.1s var(--ease) .5s backwards; }
-#slide-0[data-deck-active] .adk-draw.adk-g { animation-delay: .75s; }
-#slide-0[data-deck-active] .adk-draw.adk-tip { animation: adkDraw .2s linear 1.4s backwards; }
-#slide-0[data-deck-active] .adk-pop.adk-a { animation: adkPop .5s var(--ease) 1.2s backwards; }
-#slide-0[data-deck-active] .adk-pop.adk-b { animation: adkPop .5s var(--ease) 1.35s backwards; }
-#slide-0[data-deck-active] .adk-pop.adk-c { animation: adkPop .5s var(--ease) 1.5s backwards; }
-#slide-0[data-deck-active] .adk-bob    { animation: adkBob 2.6s ease-in-out 1.8s infinite alternate; }
-#slide-0[data-deck-active] .adk-eyes   { animation: adkLook 7s ease-in-out 2s infinite; }
-#slide-0[data-deck-active] .adk-eye    { animation: adkBlink 4.2s ease-in-out 2.2s infinite; }
-#slide-0[data-deck-active] .adk-lt     { animation: adkLt 1.6s ease-in-out 2s infinite alternate; }
-#slide-0[data-deck-active] .adk-gt     { animation: adkGt 1.6s ease-in-out 2s infinite alternate; }
-#slide-0[data-deck-active] .adk-cursor { animation: adkCursor 1.1s steps(1) 2s infinite; }
+section[data-deck-active] .adk-draw { animation: adkDraw 1.1s var(--ease) .5s backwards; }
+section[data-deck-active] .adk-draw.adk-g { animation-delay: .75s; }
+section[data-deck-active] .adk-draw.adk-tip { animation: adkDraw .2s linear 1.4s backwards; }
+section[data-deck-active] .adk-pop.adk-a { animation: adkPop .5s var(--ease) 1.2s backwards; }
+section[data-deck-active] .adk-pop.adk-b { animation: adkPop .5s var(--ease) 1.35s backwards; }
+section[data-deck-active] .adk-pop.adk-c { animation: adkPop .5s var(--ease) 1.5s backwards; }
+section[data-deck-active] .adk-bob    { animation: adkBob 2.6s ease-in-out 1.8s infinite alternate; }
+section[data-deck-active] .adk-eyes   { animation: adkLook 7s ease-in-out 2s infinite; }
+section[data-deck-active] .adk-eye    { animation: adkBlink 4.2s ease-in-out 2.2s infinite; }
+section[data-deck-active] .adk-lt     { animation: adkLt 1.6s ease-in-out 2s infinite alternate; }
+section[data-deck-active] .adk-gt     { animation: adkGt 1.6s ease-in-out 2s infinite alternate; }
+section[data-deck-active] .adk-cursor { animation: adkCursor 1.1s steps(1) 2s infinite; }
+/* Click the agent: it hops, redraws itself and says something (data-say). */
+.adk-logo { cursor: pointer; }
+.adk-logo.hop { animation: adkHop .7s var(--ease); }
+.adk-say {
+  position: absolute; left: 50%; top: 8px; transform: translate(-50%, 0) scale(.6); opacity: 0;
+  padding: 12px 24px; border-radius: var(--r-pill); background: var(--blue); color: #fff;
+  font-size: 28px; font-weight: 600; white-space: nowrap; pointer-events: none;
+  transition: opacity .25s, transform .35s var(--ease); z-index: 3;
+}
+.adk-say::after { content: ""; position: absolute; left: 50%; bottom: -10px; margin-left: -10px;
+  border: 10px solid transparent; border-bottom: 0; border-top-color: var(--blue); }
+.adk-logo.talk .adk-say { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+@keyframes adkHop { 0%, 100% { transform: none; } 30% { transform: translateY(-36px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } 80% { transform: translateY(-10px); } }
 @keyframes adkDraw   { from { stroke-dashoffset: 1.1; } to { stroke-dashoffset: 0; } }
 @keyframes adkPop    { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes adkBob    { from { transform: translateY(0); } to { transform: translateY(-12px); } }
@@ -170,7 +184,8 @@
 @media print, (prefers-reduced-motion: reduce) {
   #slide-2 .gif-1 { display: none; }
   #slide-2 .gif-2 { opacity: 1; animation: none !important; }
-  #slide-13 *, #slide-0 .adk-anim * { animation: none !important; }
+  #slide-13 *, .adk-anim *, .adk-logo { animation: none !important; }
+  .adk-say { display: none; }
   .travel-dot, .travel-dot-2 { display: none; }
 }
 </style>
@@ -184,7 +199,7 @@
 <div class="pad">
   <div class="row r" style="gap:16px;align-items:center">
     <span class="chip"><span class="dot" style="background:var(--blue)"></span>Technical Workshop · Live Session</span>
-    <span class="chip mono" style="background:transparent;box-shadow:inset 0 0 0 2px var(--outline-2);color:var(--ink-2)">v1.0 · 60 min</span>
+    <span class="chip mono" style="background:transparent;box-shadow:inset 0 0 0 2px var(--outline-2);color:var(--ink-2)">ADK 2.16.1 · 60 min</span>
   </div>
   <div class="row" style="flex:1;align-items:center;gap:40px">
     <div class="grow stack" style="justify-content:center">
@@ -201,8 +216,9 @@
     </div>
     <div class="p d2s" style="position:relative;width:520px;height:520px;flex-shrink:0">
       <div class="field-shape spin" style="inset:-30px"><svg viewBox="0 0 100 100" style="fill:var(--blue-lo)"><use href="#sh-clover8"/></svg></div>
-      <div class="field-shape" style="inset:56px"><svg viewBox="0 0 100 100" style="fill:#F1F3F4"><use href="#sh-cookie12"/></svg></div>
-      <svg class="adk-anim" viewBox="0 0 512 512" role="img" aria-label="Agent Development Kit logo, animated" style="position:absolute;inset:120px;width:280px;height:280px;overflow:visible">
+      <div class="adk-logo" data-say="Hi! 👋" role="button" tabindex="0" aria-label="Say hi to the ADK agent" style="position:absolute;inset:56px">
+        <div class="field-shape" style="inset:0"><svg viewBox="0 0 100 100" style="fill:#F1F3F4"><use href="#sh-cookie12"/></svg></div>
+      <svg class="adk-anim" viewBox="0 0 512 512" role="img" aria-label="Agent Development Kit logo, animated" style="position:absolute;inset:64px;width:280px;height:280px;overflow:visible">
         <g class="adk-bob">
           <path class="adk-s adk-draw" stroke="#4285F4" pathLength="1" d="M218 81 H190 A89 89 0 0 0 190 259 H322"/>
           <path class="adk-s adk-draw adk-g" stroke="#34A853" pathLength="1" d="M218 81 H322 A89 89 0 0 1 322 259"/>
@@ -213,6 +229,8 @@
         <g class="adk-pop adk-b"><path class="adk-s adk-lt" stroke="#EA4335" d="M255 326 L197 372 L255 418"/></g>
         <g class="adk-pop adk-c"><path class="adk-s adk-gt" stroke="#EA4335" d="M357 326 L415 372 L357 418"/></g>
       </svg>
+        <span class="adk-say"></span>
+      </div>
       <div class="field-shape" style="right:6px;bottom:40px;width:110px;height:110px"><svg viewBox="0 0 100 100" style="fill:var(--yellow)"><use href="#sh-cookie9"/></svg></div>
       <div class="field-shape" style="left:10px;top:50px;width:62px;height:62px"><svg viewBox="0 0 100 100" style="fill:var(--green)"><use href="#sh-cookie4"/></svg></div>
     </div>
@@ -842,21 +860,61 @@ root_agent = <span class="t">Workflow</span>(
 <!-- ============ 19 · Closing ============ -->
 <section data-label="Closing" id="slide-18">
 <div class="field-shape spin" style="right:-260px;bottom:-320px;width:1000px;height:1000px"><svg viewBox="0 0 100 100" style="fill:var(--surface)"><use href="#sh-clover8"/></svg></div>
+<div class="adk-logo p d3s" data-say="Go ship! 🚀" role="button" tabindex="0" aria-label="Wave goodbye to the ADK agent" style="position:absolute;right:120px;top:70px;width:320px;height:320px;z-index:2">
+  <div class="field-shape" style="inset:0"><svg viewBox="0 0 100 100" style="fill:#F1F3F4"><use href="#sh-cookie12"/></svg></div>
+  <svg class="adk-anim" viewBox="0 0 512 512" role="img" aria-label="Agent Development Kit logo, animated" style="position:absolute;inset:62px;width:196px;height:196px;overflow:visible">
+    <g class="adk-bob">
+      <path class="adk-s adk-draw" stroke="#4285F4" pathLength="1" d="M218 81 H190 A89 89 0 0 0 190 259 H322"/>
+      <path class="adk-s adk-draw adk-g" stroke="#34A853" pathLength="1" d="M218 81 H322 A89 89 0 0 1 322 259"/>
+      <path class="adk-s adk-draw adk-tip" stroke="#4285F4" pathLength="1" d="M300 259 H322"/>
+      <g class="adk-eyes"><circle class="adk-eye" cx="195" cy="170" r="17" fill="#4285F4"/><circle class="adk-eye" cx="318" cy="170" r="17" fill="#4285F4"/></g>
+    </g>
+    <g class="adk-pop adk-a"><path class="adk-s adk-cursor" stroke="#FBBC04" d="M142 316 H101 V430 H142"/></g>
+    <g class="adk-pop adk-b"><path class="adk-s adk-lt" stroke="#EA4335" d="M255 326 L197 372 L255 418"/></g>
+    <g class="adk-pop adk-c"><path class="adk-s adk-gt" stroke="#EA4335" d="M357 326 L415 372 L357 418"/></g>
+  </svg>
+  <span class="adk-say"></span>
+</div>
 <div class="pad">
   <p class="kicker r"><span class="g4"><i></i><i></i><i></i><i></i></span>Fin. <span class="dim">·</span> <span class="tag">That's the workshop</span></p>
   <h2 class="r d1s" style="font-size:160px;line-height:.92;font-weight:700;letter-spacing:-.03em;margin:14px 0 0;font-variation-settings:'ROND' 100">Thank you. <span class="c-blue">Go ship.</span></h2>
   <p class="lead r d2s" style="margin-top:30px">You now have a working agent on your laptop — keep iterating on it this week.</p>
-  <p class="small r d3s" style="margin-top:50px">Resources to keep building</p>
+  <div class="row" style="margin-top:34px;gap:36px;align-items:flex-end">
+  <div class="grow">
+  <p class="small r d3s">Resources to keep building</p>
   <div class="grid-2" style="margin-top:14px;gap:22px 28px">
-    <div class="card tight res r d3s" style="--accent:var(--blue)"><p class="label c-blue">▶ ADK Getting Started</p><div class="rurl">google.github.io/adk-docs/get-started</div></div>
-    <div class="card tight res r d3s" style="--accent:var(--red)"><p class="label c-red">▶ ADK official docs</p><div class="rurl">google.github.io/adk-docs<br>github.com/google/adk-python</div></div>
-    <div class="card tight res r d4s" style="--accent:var(--yellow)"><p class="label c-yellow">▶ Sample agents</p><div class="rurl">github.com/google/adk-samples</div><p class="small" style="margin-top:4px">data analyst · customer service · RAG · multi-agent</p></div>
-    <div class="card tight res r d4s" style="--accent:var(--green)"><p class="label c-green">▶ Deploy when ready</p><div class="rurl">cloud.google.com/vertex-ai/generative-ai/<br>docs/agent-engine/overview</div></div>
+    <div class="card tight res sm-res r d3s" style="--accent:var(--blue)"><p class="label c-blue">▶ ADK Getting Started</p><div class="rurl">google.github.io/adk-docs/get-started</div></div>
+    <div class="card tight res sm-res r d3s" style="--accent:var(--red)"><p class="label c-red">▶ ADK official docs</p><div class="rurl">google.github.io/adk-docs<br>github.com/google/adk-python</div></div>
+    <div class="card tight res sm-res r d4s" style="--accent:var(--yellow)"><p class="label c-yellow">▶ Sample agents</p><div class="rurl">github.com/google/adk-samples</div><p class="small" style="margin-top:4px">data analyst · customer service · RAG · multi-agent</p></div>
+    <div class="card tight res sm-res r d4s" style="--accent:var(--green)"><p class="label c-green">▶ Deploy when ready</p><div class="rurl">cloud.google.com/vertex-ai/generative-ai/<br>docs/agent-engine/overview</div></div>
+  </div>
+  </div>
+  <div class="card stack p d5s" style="align-items:center;gap:20px;padding:30px 30px;width:420px;flex-shrink:0;background:var(--surface-2)">
+    <div class="qr" style="--ring:var(--blue)"><img style="width:320px;height:320px" src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&amp;data=https://developeryatin.github.io/links" alt="QR code for developeryatin.github.io/links"></div>
+    <div style="text-align:center"><div class="h3" style="font-size:32px">Slides &amp; all my links</div><div class="small" style="font-size:22px;margin-top:4px">developeryatin.github.io/links</div></div>
+  </div>
   </div>
 </div>
 <div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
 </section>
 
 </deck-stage>
+<script>
+/* Click (or Enter/Space on) the ADK agent: it hops, redraws itself and shows its data-say bubble. */
+document.querySelectorAll('.adk-logo').forEach((logo) => {
+  const say = logo.querySelector('.adk-say');
+  say.textContent = logo.dataset.say || '';
+  let timer;
+  const poke = () => {
+    const svg = logo.querySelector('.adk-anim');
+    svg.replaceWith(svg.cloneNode(true));          // restarts the draw-in animation
+    logo.classList.remove('hop'); void logo.offsetWidth; logo.classList.add('hop');
+    logo.classList.add('talk');
+    clearTimeout(timer); timer = setTimeout(() => logo.classList.remove('talk'), 2200);
+  };
+  logo.addEventListener('click', poke);
+  logo.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); poke(); } });
+});
+</script>
 </body>
 </html>
