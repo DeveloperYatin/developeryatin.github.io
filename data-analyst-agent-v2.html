@@ -447,16 +447,16 @@ section[data-deck-active] .adk-cursor { animation: adkCursor 1.1s steps(1) 2s in
 <div class="pad">
   <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Part 2 · Hands-on <span class="dim">·</span> <span class="tag">What we'll build together</span></p>
   <h2 class="h1 r d1s">A <span class="c-red">data analyst agent.</span></h2>
-  <p class="lead r d2s" style="margin-top:26px;font-size:34px;max-width:1500px">Ask your agent a question in English, get back a real answer — backed by web search, data analysis, and custom tools.</p>
+  <p class="lead r d2s" style="margin-top:26px;font-size:34px;max-width:1500px">Ask your agent a question in English, get back a real answer — backed by your data, industry benchmarks, and custom tools.</p>
   <div class="card r d3s" style="margin-top:36px;padding:40px 44px;display:flex;align-items:center;gap:18px">
     <div class="node tonal-blue" style="width:250px"><p class="label c-blue">User</p><p class="nbody ink">"What are the top<br>trends in our data?"</p></div>
     <svg class="arw" viewBox="0 0 60 24"><path d="M2 12h52M44 3l10 9-10 9"/></svg>
-    <div class="node tonal-red" style="width:300px"><p class="label c-red">Root agent</p><p class="nbody ink"><b>data_analyst_agent</b></p><p class="nbody"><code class="c-blue">gemini-3.5-flash</code></p><p class="nbody">Plans &amp; routes calls</p></div>
+    <div class="node tonal-red" style="width:300px"><p class="label c-red">Root agent</p><p class="nbody ink"><b>data_analyst_agent</b></p><p class="nbody"><code class="c-blue">gemini-4-hydrogen</code></p><p class="nbody">Plans &amp; routes calls</p></div>
     <svg class="arw" viewBox="0 0 60 24"><path d="M2 12h52M44 3l10 9-10 9"/></svg>
     <div class="stack" style="gap:12px;width:400px">
-      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>google_search</code></p><p class="nbody">Real-time web lookups</p></div>
-      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>analyze_csv(file, q)</code></p><p class="nbody">Custom data analysis tool</p></div>
-      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>file_upload</code></p><p class="nbody">PDFs &amp; unstructured data</p></div>
+      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>analyze_csv(file, q)</code></p><p class="nbody">Revenue by category from your CSV</p></div>
+      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>get_industry_benchmark</code></p><p class="nbody">Industry growth figures, offline</p></div>
+      <div class="node tonal-yellow tool"><p class="label c-yellow">Tool · <code>calculate_metrics</code></p><p class="nbody">Mean, median, sum, growth</p></div>
     </div>
     <svg class="arw" viewBox="0 0 60 24"><path d="M2 12h52M44 3l10 9-10 9"/></svg>
     <div class="node tonal-green grow"><p class="label c-green">Synthesized answer</p><p class="nbody ink">"Based on your sales.csv,<br>revenue grew 12% MoM.<br>Industry trend confirms this."</p></div>
@@ -527,7 +527,7 @@ section[data-deck-active] .adk-cursor { animation: adkCursor 1.1s steps(1) 2s in
   <div class="row" style="margin-top:40px;gap:28px;align-items:stretch">
     <div class="stack" style="flex:1;gap:24px">
 <pre class="code xs r d2s" style="font-size:19px"><div class="file">Scaffold via CLI</div><span class="k">$</span> adk create data_analyst_agent
-<span class="cm">? Model: 1 → gemini-3.5-flash</span>
+<span class="cm">? Model: 3 → Other (fill later)</span>
 <span class="cm">? Backend: Google AI</span>
 <span class="cm">? Type: 2 → Code</span>
 <span class="s">✓ created data_analyst_agent/</span></pre>
@@ -540,11 +540,11 @@ section[data-deck-active] .adk-cursor { animation: adkCursor 1.1s steps(1) 2s in
 <pre class="code xs r d2s" style="flex:1;font-size:19px"><div class="file">agent.py — the heart of it</div><span class="k">from</span> google.adk.agents <span class="k">import</span> <span class="t">Agent</span>
 
 root_agent = <span class="t">Agent</span>(
-  model=<span class="s">"gemini-3.5-flash"</span>,
+  model=<span class="s">"gemini-4-hydrogen"</span>,
   name=<span class="s">"data_analyst_agent"</span>,
   description=(
-    <span class="s">"Analyzes data, answers questions"</span>
-    <span class="s">"using search and custom tools."</span>
+    <span class="s">"Analyzes sales data and compares it"</span>
+    <span class="s">"with industry benchmarks."</span>
   ),
   instruction=(
     <span class="s">"You are an expert data analyst."</span>
@@ -575,9 +575,9 @@ root_agent = <span class="t">Agent</span>(
       <div class="screen chat">
         <div><b class="c-blue">YOU →</b> What are the top selling categories in sales.csv?</div>
         <div class="mono c-yellow">⚙ TOOL CALL · analyze_csv(file="sales.csv", question="top categories")</div>
-        <div class="mono c-yellow">⚙ TOOL CALL · google_search(query="retail category trends 2025")</div>
+        <div class="mono c-yellow">⚙ TOOL CALL · get_industry_benchmark(category="Electronics")</div>
         <div class="mono c-green">✓ Results returned</div>
-        <div class="ink" style="margin-top:8px"><b class="c-red">AGENT →</b> Top 3 categories by revenue: Electronics ($412k), Clothing ($301k), Home &amp; Garden ($289k). Industry data shows electronics growing 15% YoY.</div>
+        <div class="ink" style="margin-top:8px"><b class="c-red">AGENT →</b> Top 3 categories by revenue: Electronics ($68.8k), Home &amp; Kitchen ($45.6k), Fashion ($42.0k). The industry benchmark for Electronics is 15% YoY (get_industry_benchmark).</div>
       </div>
     </div>
     <div class="stack r d4s" style="flex:1">
@@ -658,39 +658,41 @@ root_agent = <span class="t">Agent</span>(
   <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Milestone ④ · Integration</p>
   <h2 class="h1 r d1s">Wire it <span class="c-red">all together.</span></h2>
   <div class="row" style="margin-top:24px;gap:28px;align-items:flex-start">
-<pre class="code xs r d2s" style="flex:1.55;font-size:14.5px;line-height:1.34;padding:20px 30px"><div class="file" style="margin-bottom:10px">agent.py — full data analyst with tools</div><span class="k">from</span> google.adk.agents <span class="k">import</span> <span class="t">Agent</span>
-<span class="k">from</span> google.adk.tools <span class="k">import</span> google_search, <span class="t">AgentTool</span>
-<span class="k">from</span> .tools <span class="k">import</span> analyze_csv, calculate_metrics
-
-<span class="cm"># Sub-agent for web research</span>
-search_agent = <span class="t">Agent</span>(
-  name=<span class="s">"search_agent"</span>,
-  model=<span class="s">"gemini-3.5-flash"</span>,
-  instruction=<span class="s">"Search the web for data and trends. Cite sources."</span>,
-  tools=[google_search],
+<pre class="code xs r d2s" style="flex:1.55;font-size:14.5px;line-height:1.33;padding:20px 30px"><div class="file" style="margin-bottom:10px">agent.py — full data analyst with tools</div><span class="k">from</span> google.adk.agents <span class="k">import</span> <span class="t">Agent</span>
+<span class="k">from</span> google.genai <span class="k">import</span> types
+<span class="k">from</span> .tools <span class="k">import</span> (
+  analyze_csv,
+  calculate_metrics,
+  get_industry_benchmark,
 )
 
-<span class="cm"># Root agent — the data analyst</span>
+<span class="cm"># One agent, three local tools: 2–3 model calls a question</span>
 root_agent = <span class="t">Agent</span>(
-  model=<span class="s">"gemini-3.5-flash"</span>,
+  model=<span class="s">"gemini-4-hydrogen"</span>,
   name=<span class="s">"data_analyst_agent"</span>,
+  description=<span class="s">"Analyzes sales data vs industry benchmarks."</span>,
   instruction=(
-    <span class="s">"You are an expert data analyst. Use search"</span>
-    <span class="s">"for market trends. Use analyze_csv for local"</span>
-    <span class="s">"data files. Always cite your sources."</span>
+    <span class="s">"You are an expert data analyst. Use analyze_csv for local "</span>
+    <span class="s">"data files, get_industry_benchmark for market growth, and "</span>
+    <span class="s">"calculate_metrics for any maths. Never guess a number: "</span>
+    <span class="s">"say which tool each figure came from."</span>
   ),
   tools=[
-    <span class="f">AgentTool</span>(search_agent),
     analyze_csv,
     calculate_metrics,
+    get_industry_benchmark,
   ],
+  generate_content_config=types.<span class="t">GenerateContentConfig</span>(
+    temperature=<span class="n">0.2</span>,         <span class="cm"># consistent, factual</span>
+    max_output_tokens=<span class="n">1024</span>,  <span class="cm"># caps length &amp; cost</span>
+  ),
 )</pre>
     <div class="stack" style="flex:1;gap:12px">
       <p class="small r d2s" style="font-size:22px">Three flavors of tool</p>
-      <div class="card tight flavor r d2s" style="--accent:var(--blue)"><p class="label c-blue">Built-in</p><div class="ftitle"><code class="code-inline">google_search</code>, <code class="code-inline">code_exec</code></div><p class="small">First-party tools. Import and pass to <code>tools=[…]</code>.</p></div>
-      <div class="card tight flavor r d3s" style="--accent:var(--yellow)"><p class="label c-yellow">Custom Python Functions</p><div class="ftitle"><code class="code-inline">analyze_csv</code>, <code class="code-inline">calculate_metrics</code></div><p class="small">Any typed function — docstring becomes the tool schema for the model.</p></div>
+      <div class="card tight flavor r d2s" style="--accent:var(--blue)"><p class="label c-blue">Built-in</p><div class="ftitle"><code class="code-inline">google_search</code>, <code class="code-inline">code_exec</code></div><p class="small">Own quota, so we skip them live. Try later.</p></div>
+      <div class="card tight flavor r d3s" style="--accent:var(--yellow)"><p class="label c-yellow">Custom Python Functions</p><div class="ftitle"><code class="code-inline">analyze_csv</code>, <code class="code-inline">get_industry_benchmark</code></div><p class="small">Any typed function — docstring becomes the tool schema for the model.</p></div>
       <div class="card tight flavor r d4s" style="--accent:var(--red)"><p class="label c-red">MCP Servers</p><div class="ftitle">External tool servers via protocol</div><p class="small">Plug in databases, APIs, file systems — any MCP-compatible server.</p></div>
-      <div class="card tight tonal-blue r d5s" style="padding:18px 28px;border-radius:var(--r-md)"><p class="body ink" style="font-size:21px;line-height:1.38"><b class="c-blue">Pro tip:</b> Use <code class="code-inline">AgentTool(sub_agent)</code> to wrap any agent as a tool — the root agent can delegate to specialists.</p></div>
+      <div class="card tight tonal-blue r d5s" style="padding:18px 28px;border-radius:var(--r-md)"><p class="body ink" style="font-size:21px;line-height:1.38"><b class="c-blue">Try later:</b> <code class="code-inline">AgentTool(sub_agent)</code> delegates to a sub-agent. Each adds model calls, so the demo stays single-agent.</p></div>
     </div>
   </div>
   <p class="hint r d5s" style="margin-top:auto;font-size:24px">Reload <code class="code-inline">adk web</code> → ask "Analyze my sales.csv" → watch the tool call light up.</p>
@@ -730,7 +732,7 @@ root_agent = <span class="t">Agent</span>(
 <!-- ============ 15 · Multi-agent ============ -->
 <section data-label="Multi-Agent" id="slide-14">
 <div class="pad">
-  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Multi-Agent Patterns</p>
+  <p class="kicker r"><span class="kdot" style="background:var(--red)"></span>Multi-Agent Patterns <span class="dim">·</span> <span class="tag">Concept · try after the workshop</span></p>
   <h2 class="h1 r d1s">From one agent <span class="c-red">to a team.</span></h2>
   <p class="lead r d2s" style="margin-top:22px;font-size:32px">The same primitive — an Agent — composes. Sub-agents become tools of an orchestrator agent.</p>
   <div class="stack" style="align-items:center;margin-top:40px">
@@ -751,7 +753,7 @@ root_agent = <span class="t">Agent</span>(
     <p class="body" style="font-size:25px"><b class="ink">Pipeline</b> — specialists run in sequence, output → input.</p>
     <p class="body" style="font-size:25px"><b class="ink">Parallel</b> — fan out, fan in for synthesis.</p>
   </div>
-  <p class="hint r d6s" style="margin-top:auto;font-size:24px">Same code shape: <code class="code-inline">Agent(... tools=[AgentTool(other_agent), ...])</code></p>
+  <p class="hint r d6s" style="margin-top:auto;font-size:24px">Same code shape: <code class="code-inline">Agent(... tools=[AgentTool(other_agent), ...])</code> · each sub-agent = extra model calls</p>
 </div>
 <div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Building Autonomous AI Agents with ADK</span><span class="pg"></span></div>
 </section>
@@ -763,9 +765,9 @@ root_agent = <span class="t">Agent</span>(
   <h2 class="h1 r d1s">Drive it. Break it. <span class="c-red">Tune it.</span></h2>
   <p class="small r d2s" style="margin-top:40px">Try these prompts in <code class="code-inline">adk web</code></p>
   <div class="grid-3" style="margin-top:14px;gap:24px">
-    <div class="card tight stack r d2s" style="gap:14px"><p class="label c-blue">Prompt 01 · Web research</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"What are the top e-commerce trends for 2025? Cite sources."</div><p class="small" style="margin-top:auto">→ should trigger <code>google_search</code></p></div>
-    <div class="card tight stack r d3s" style="gap:14px"><p class="label c-yellow">Prompt 02 · Data analysis</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"Analyze sales.csv — what are the top 3 categories by revenue?"</div><p class="small" style="margin-top:auto">→ should call <code>analyze_csv</code></p></div>
-    <div class="card tight stack r d4s" style="gap:14px"><p class="label c-red">Prompt 03 · Mixed</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"Compare our sales data with industry growth trends and give a summary."</div><p class="small" style="margin-top:auto">→ should use BOTH tools, then synthesize</p></div>
+    <div class="card tight stack r d2s" style="gap:14px"><p class="label c-blue">Prompt 01 · Data analysis</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"Analyze sales.csv — what are the top 3 categories by revenue?"</div><p class="small" style="margin-top:auto">→ should call <code>analyze_csv</code></p></div>
+    <div class="card tight stack r d3s" style="gap:14px"><p class="label c-yellow">Prompt 02 · Benchmarks</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"What's the industry growth benchmark for Electronics and Beauty?"</div><p class="small" style="margin-top:auto">→ should call <code>get_industry_benchmark</code></p></div>
+    <div class="card tight stack r d4s" style="gap:14px"><p class="label c-red">Prompt 03 · Mixed</p><div class="ink" style="font-size:28px;line-height:1.32;font-weight:500">"Compare our revenue by category with industry benchmarks in 3 lines."</div><p class="small" style="margin-top:auto">→ should use BOTH tools, then synthesize</p></div>
   </div>
   <div class="card tight r d5s" style="margin-top:24px;background:var(--surface-2)">
     <p class="small">What "working" looks like in the trace</p>
@@ -774,10 +776,10 @@ root_agent = <span class="t">Agent</span>(
         <div><b class="c-green">✓</b>Agent picks the right tool for the question.</div>
         <div><b class="c-green">✓</b>Tool calls have correct arguments.</div>
         <div><b class="c-green">✓</b>Failed tool call → agent retries with a fix.</div>
-        <div><b class="c-green">✓</b>Final answer cites sources when using search.</div>
+        <div><b class="c-green">✓</b>Final answer says which tool each number came from.</div>
       </div>
       <div class="ticks">
-        <div><b class="c-red">✗</b>Uses search when a custom tool is better → refine instructions.</div>
+        <div><b class="c-red">✗</b>Guesses a number instead of calling a tool → refine instructions.</div>
         <div><b class="c-red">✗</b>Skips tools and answers from memory → add "always use tools".</div>
         <div><b class="c-red">✗</b>Endless tool loop → cap <code class="code-inline">ADK_MAX_LLM_CALLS</code>.</div>
         <div><b class="c-red">✗</b>Wrong arguments → improve docstrings.</div>
