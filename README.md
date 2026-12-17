@@ -77,7 +77,7 @@ npx live-server
 ---
 
 ## 👤 About Yatin Batra
-I am a **Senior Android Engineer (SDE-2)** with 5+ years of experience crafting high-performance, native and cross-platform mobile experiences. 
+I am a **Senior Android Engineer (SDE-2)** with 6+ years of experience crafting high-performance, native and cross-platform mobile experiences. 
 * **Current Role:** SDE-2 @ Valeo Health ME
 * **Focus Areas:** Kotlin Multiplatform Mobile (KMM), Jetpack Compose, Flutter, and building AI-augmented developer automation tools.
 * **LinkedIn:** [yatin-batraa](https://www.linkedin.com/in/yatin-batraa)
